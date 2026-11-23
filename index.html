@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GWM CSI Report Portal</title>
+    <title>GWM PS Score Card</title>
     <!-- Chart.js & Plugins -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
@@ -180,6 +180,7 @@
         .kpi-val-info { color: var(--exec-blue); font-size: 28px; font-weight: bold; }
         .kpi-val-warning { color: var(--exec-orange); font-size: 28px; font-weight: bold; }
         .kpi-val-neutral { color: var(--gwm-dark); font-size: 28px; font-weight: bold; }
+        .kpi-val-danger { color: #D31145; font-size: 28px; font-weight: bold; }
 
         /* ============================
            Revenue Tab Custom Layout
@@ -465,42 +466,42 @@
                         <div class="kpi-icon primary"><i class="fas fa-smile"></i></div>
                         <div class="kpi-content">
                             <div class="kpi-title">Avg CSI Score</div>
-                            <div class="kpi-val-primary" id="kpiSumCSI">--%</div>
+                            <div class="kpi-val-neutral" id="kpiSumCSI">--%</div>
                         </div>
                     </div>
                     <div class="kpi-box clickable" onclick="switchTab('csi')" title="คลิกเพื่อดูรายละเอียด NPS Score">
                         <div class="kpi-icon success"><i class="fas fa-heart"></i></div>
                         <div class="kpi-content">
                             <div class="kpi-title">Avg NPS Score</div>
-                            <div class="kpi-val-success" id="kpiSumNPS">--%</div>
+                            <div class="kpi-val-neutral" id="kpiSumNPS">--%</div>
                         </div>
                     </div>
                     <div class="kpi-box clickable" onclick="switchTab('bp-csi')" title="คลิกเพื่อดูรายละเอียด BP CSI Score">
                         <div class="kpi-icon primary" style="background:#fde8ec; color:#900C3F;"><i class="fas fa-paint-roller"></i></div>
                         <div class="kpi-content">
                             <div class="kpi-title">Avg BP CSI Score</div>
-                            <div class="kpi-val-primary" id="kpiSumBpCSI">--%</div>
+                            <div class="kpi-val-neutral" id="kpiSumBpCSI">--%</div>
                         </div>
                     </div>
                     <div class="kpi-box clickable" onclick="switchTab('bp-csi')" title="คลิกเพื่อดูรายละเอียด BP NPS Score">
                         <div class="kpi-icon success"><i class="fas fa-heart"></i></div>
                         <div class="kpi-content">
                             <div class="kpi-title">Avg BP NPS Score</div>
-                            <div class="kpi-val-success" id="kpiSumBpNPS">--%</div>
+                            <div class="kpi-val-neutral" id="kpiSumBpNPS">--%</div>
                         </div>
                     </div>
                     <div class="kpi-box clickable" onclick="switchTab('part')" title="คลิกเพื่อดูรายละเอียด Part Purchase">
                         <div class="kpi-icon info"><i class="fas fa-boxes"></i></div>
                         <div class="kpi-content">
                             <div class="kpi-title">Part Purchase (THB)</div>
-                            <div class="kpi-val-info" id="kpiSumPart">--</div>
+                            <div class="kpi-val-neutral" id="kpiSumPart">--</div>
                         </div>
                     </div>
                     <div class="kpi-box clickable" onclick="switchTab('accessory')" title="คลิกเพื่อดูรายละเอียด Acc Purchase">
                         <div class="kpi-icon warning"><i class="fas fa-gem"></i></div>
                         <div class="kpi-content">
                             <div class="kpi-title">Acc Purchase (THB)</div>
-                            <div class="kpi-val-warning" id="kpiSumAcc">--</div>
+                            <div class="kpi-val-neutral" id="kpiSumAcc">--</div>
                         </div>
                     </div>
                     <div class="kpi-box clickable" onclick="switchTab('repair')" title="คลิกเพื่อดูรายละเอียด Repair Order">
@@ -514,14 +515,14 @@
                         <div class="kpi-icon success"><i class="fas fa-user-check"></i></div>
                         <div class="kpi-content">
                             <div class="kpi-title">Retention Rate (Yes)</div>
-                            <div class="kpi-val-success" id="kpiSumRetention">--%</div>
+                            <div class="kpi-val-neutral" id="kpiSumRetention">--%</div>
                         </div>
                     </div>
                     <div class="kpi-box clickable" onclick="switchTab('revenue')" title="คลิกเพื่อดูรายละเอียด Revenue">
                         <div class="kpi-icon info"><i class="fas fa-file-invoice-dollar"></i></div>
                         <div class="kpi-content">
                             <div class="kpi-title">Revenue per RO (THB)</div>
-                            <div class="kpi-val-info" id="kpiSumRevPerRO">--</div>
+                            <div class="kpi-val-neutral" id="kpiSumRevPerRO">--</div>
                         </div>
                     </div>
                 </div>
@@ -530,8 +531,8 @@
             <!-- TAB 1: CSI -->
             <div id="section-csi" class="tab-section">
                 <div class="kpi-container">
-                    <div class="kpi-box"><div class="kpi-icon primary"><i class="fas fa-smile"></i></div><div class="kpi-content"><div class="kpi-title">CSI Score (Avg)</div><div class="kpi-val-primary" id="kpiCSI">--%</div></div></div>
-                    <div class="kpi-box"><div class="kpi-icon success"><i class="fas fa-heart"></i></div><div class="kpi-content"><div class="kpi-title">NPS Score (Avg)</div><div class="kpi-val-success" id="kpiNPS">--%</div></div></div>
+                    <div class="kpi-box"><div class="kpi-icon primary"><i class="fas fa-smile"></i></div><div class="kpi-content"><div class="kpi-title">CSI Score (Avg)</div><div class="kpi-val-neutral" id="kpiCSI">--%</div></div></div>
+                    <div class="kpi-box"><div class="kpi-icon success"><i class="fas fa-heart"></i></div><div class="kpi-content"><div class="kpi-title">NPS Score (Avg)</div><div class="kpi-val-neutral" id="kpiNPS">--%</div></div></div>
                     <div class="kpi-box"><div class="kpi-icon neutral"><i class="fas fa-users"></i></div><div class="kpi-content"><div class="kpi-title">Total Records</div><div class="kpi-val-neutral" id="kpiSample">--</div></div></div>
                 </div>
                 
@@ -580,8 +581,8 @@
             <!-- TAB 2: BP CSI -->
             <div id="section-bp-csi" class="tab-section">
                 <div class="kpi-container">
-                    <div class="kpi-box"><div class="kpi-icon primary"><i class="fas fa-paint-roller"></i></div><div class="kpi-content"><div class="kpi-title">BP CSI Score</div><div class="kpi-val-primary" id="kpiBpCSI">--%</div></div></div>
-                    <div class="kpi-box"><div class="kpi-icon success"><i class="fas fa-heart"></i></div><div class="kpi-content"><div class="kpi-title">BP NPS Score</div><div class="kpi-val-success" id="kpiBpNPS">--%</div></div></div>
+                    <div class="kpi-box"><div class="kpi-icon primary"><i class="fas fa-paint-roller"></i></div><div class="kpi-content"><div class="kpi-title">BP CSI Score</div><div class="kpi-val-neutral" id="kpiBpCSI">--%</div></div></div>
+                    <div class="kpi-box"><div class="kpi-icon success"><i class="fas fa-heart"></i></div><div class="kpi-content"><div class="kpi-title">BP NPS Score</div><div class="kpi-val-neutral" id="kpiBpNPS">--%</div></div></div>
                     <div class="kpi-box"><div class="kpi-icon neutral"><i class="fas fa-users"></i></div><div class="kpi-content"><div class="kpi-title">Total Records</div><div class="kpi-val-neutral" id="kpiBpSample">--</div></div></div>
                 </div>
                 <div id="bpCsiErrorMsg" class="error-banner"></div>
@@ -634,7 +635,15 @@
                     <div class="kpi-box"><div class="kpi-icon success"><i class="fas fa-check-circle"></i></div><div class="kpi-content"><div class="kpi-title">% Achieved</div><div class="kpi-val-success" id="kpiPartAchieved">--</div></div></div>
                 </div>
                 <div id="partErrorMsg" class="error-banner"></div>
-                <div class="chart-container" style="height: 400px;"><canvas id="partPurchaseChart"></canvas></div>
+                <div class="chart-container" style="height: 440px;">
+                    <div class="raw-data-header" style="margin-bottom: 12px;">
+                        <h3 style="margin: 0; font-size: 16px; color: var(--gwm-dark);">Part Purchase vs Target</h3>
+                        <button id="btnExportPartExcel" class="export-btn" onclick="exportPartToExcel()" disabled><i class="fas fa-file-excel"></i> Export Excel</button>
+                    </div>
+                    <div style="position: relative; height: calc(100% - 48px); width: 100%;">
+                        <canvas id="partPurchaseChart"></canvas>
+                    </div>
+                </div>
             </div>
 
             <!-- TAB 4: Accessory purchase -->
@@ -667,7 +676,10 @@
                 
                 <div class="bottom-section" style="grid-template-columns: 1fr; margin-top: 20px;">
                     <div class="table-wrapper">
-                        <h3>Repair Order Details</h3>
+                        <div class="raw-data-header" style="margin-bottom: 15px;">
+                            <h3 style="margin: 0;">Repair Order Details</h3>
+                            <button id="btnExportRoExcel" class="export-btn" onclick="exportRoToExcel()" disabled><i class="fas fa-file-excel"></i> Export Excel</button>
+                        </div>
                         <table class="summary-table" id="tableRoDetail">
                             <thead>
                                 <tr><th>Job type</th><th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>May</th><th>Jun</th><th>Jul</th><th>Aug</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dec</th><th>Total</th></tr>
@@ -812,6 +824,7 @@
         let rawBpCsiData = [], rawBpRawData = [], rawRepairData = [], rawRetentionData = [];
         let rawRevenueData = [];
         let currentFilteredRawData = [], currentFilteredBpRawData = [], currentFilteredRetData = [];
+        let currentPartExportData = [], currentRoExportData = [];
         
         let csiChartInstance = null, partChartInstance = null, accChartInstance = null;
         let bpCsiChartInstance = null, roChartInstance = null, retentionChartInstance = null;
@@ -1941,11 +1954,43 @@
                     agg[m].t+=parseFloat(r[tKey])||0; 
                 }
             });
-            let labels = Object.keys(agg);
+            let labels = Object.keys(agg).sort((a,b) => (MONTH_ORDER_MAP[a]||99) - (MONTH_ORDER_MAP[b]||99));
             
-            document.getElementById('kpiPartTarget').textContent = (labels.reduce((s,l)=>s+agg[l].t,0)/1000000).toFixed(2)+'M';
-            document.getElementById('kpiPartPurchase').textContent = (labels.reduce((s,l)=>s+agg[l].p,0)/1000000).toFixed(2)+'M';
-            let pt = labels.reduce((s,l)=>s+agg[l].t,0); document.getElementById('kpiPartAchieved').textContent = pt>0 ? ((labels.reduce((s,l)=>s+agg[l].p,0)/pt)*100).toFixed(1)+'%' : '-';
+            let totalTarget = labels.reduce((s,l)=>s+agg[l].t, 0);
+            let totalPurchase = labels.reduce((s,l)=>s+agg[l].p, 0);
+            document.getElementById('kpiPartTarget').textContent = (totalTarget/1000000).toFixed(2)+'M';
+            document.getElementById('kpiPartPurchase').textContent = (totalPurchase/1000000).toFixed(2)+'M';
+            
+            let achEl = document.getElementById('kpiPartAchieved');
+            if (totalTarget > 0) {
+                let pct = (totalPurchase / totalTarget) * 100;
+                achEl.textContent = pct.toFixed(1) + '%';
+                achEl.className = (pct >= 100) ? 'kpi-val-success' : 'kpi-val-danger';
+            } else {
+                achEl.textContent = '-';
+                achEl.className = 'kpi-val-neutral';
+            }
+
+            currentPartExportData = labels.map(l => ({
+                'Month': l,
+                'Target (THB)': Number(agg[l].t.toFixed(2)),
+                'Purchase (THB)': Number(agg[l].p.toFixed(2)),
+                'Target (MTHB)': Number((agg[l].t / 1000000).toFixed(2)),
+                'Purchase (MTHB)': Number((agg[l].p / 1000000).toFixed(2)),
+                '% Achieved': agg[l].t > 0 ? Number(((agg[l].p / agg[l].t) * 100).toFixed(1)) + '%' : '-'
+            }));
+            if (labels.length > 0) {
+                currentPartExportData.push({
+                    'Month': 'Total',
+                    'Target (THB)': Number(totalTarget.toFixed(2)),
+                    'Purchase (THB)': Number(totalPurchase.toFixed(2)),
+                    'Target (MTHB)': Number((totalTarget / 1000000).toFixed(2)),
+                    'Purchase (MTHB)': Number((totalPurchase / 1000000).toFixed(2)),
+                    '% Achieved': totalTarget > 0 ? Number(((totalPurchase / totalTarget) * 100).toFixed(1)) + '%' : '-'
+                });
+            }
+            const btnPartExp = document.getElementById('btnExportPartExcel');
+            if (btnPartExp) btnPartExp.disabled = (labels.length === 0);
 
             const ctx = document.getElementById('partPurchaseChart').getContext('2d');
             partChartInstance = new Chart(ctx, {
@@ -2284,6 +2329,24 @@
             exportToSheet(currentFilteredRetData, 'Retention_Raw_Data', cols);
         }
 
+        function exportPartToExcel() {
+            if (!currentPartExportData.length) return;
+            const ws = XLSX.utils.json_to_sheet(currentPartExportData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "PartPurchase");
+            const s = document.getElementById('storeFilter').value.replace(/[^a-z0-9]/gi, '_') || "All";
+            XLSX.writeFile(wb, `Part_Purchase_${s}_${dateStr}.xlsx`);
+        }
+
+        function exportRoToExcel() {
+            if (!currentRoExportData.length) return;
+            const ws = XLSX.utils.json_to_sheet(currentRoExportData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "RepairOrder");
+            const s = document.getElementById('storeFilter').value.replace(/[^a-z0-9]/gi, '_') || "All";
+            XLSX.writeFile(wb, `Repair_Order_${s}_${dateStr}.xlsx`);
+        }
+
         function exportToSheet(data, prefix, cols) {
             if (!data.length) return;
 
@@ -2409,14 +2472,32 @@
 
             let tb = document.querySelector('#tableRoDetail tbody'); tb.innerHTML = '';
             let colSums = Array(12).fill(0);
+            const monthHeaders = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+            currentRoExportData = [];
             ['PM','GR','WA','GW','BCS'].forEach(jt => {
                 let row = `<tr><td>${jt}</td>`, rs = 0;
-                for(let i=0;i<12;i++) { let v=tData[jt][i]; rs+=v; colSums[i]+=v; row+=`<td>${v>0?v.toLocaleString():''}</td>`; }
+                let expRow = { 'Job type': jt };
+                for(let i=0;i<12;i++) {
+                    let v=tData[jt][i]; rs+=v; colSums[i]+=v;
+                    row+=`<td>${v>0?v.toLocaleString():''}</td>`;
+                    expRow[monthHeaders[i]] = v;
+                }
+                expRow['Total'] = rs;
+                currentRoExportData.push(expRow);
                 tb.innerHTML += row + `<td><strong>${rs.toLocaleString()}</strong></td></tr>`;
             });
             let trTot = `<tr><td><strong>Total</strong></td>`;
-            for(let i=0;i<12;i++) trTot += `<td><strong>${colSums[i]>0?colSums[i].toLocaleString():''}</strong></td>`;
+            let expTotRow = { 'Job type': 'Total' };
+            for(let i=0;i<12;i++) {
+                trTot += `<td><strong>${colSums[i]>0?colSums[i].toLocaleString():''}</strong></td>`;
+                expTotRow[monthHeaders[i]] = colSums[i];
+            }
+            expTotRow['Total'] = sum;
+            currentRoExportData.push(expTotRow);
             tb.innerHTML += trTot + `<td><strong>${sum.toLocaleString()}</strong></td></tr>`;
+
+            const btnRoExp = document.getElementById('btnExportRoExcel');
+            if (btnRoExp) btnRoExp.disabled = (sum === 0 && data.length === 0);
 
             const ctx = document.getElementById('roChart').getContext('2d');
             if(roChartInstance) roChartInstance.destroy();

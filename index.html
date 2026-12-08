@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GWM CSI Report Portal</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --gwm-red: #900C3F; --gwm-red-hover: #730932; --gwm-dark: #1A1A1A;
+            --text-dark: #333333; --text-gray: #666666; --bg-light: #F4F5F7;
+            --border-color: #E0E0E0; --surface: #ffffff;
+            --exec-blue: #2C3E50; --exec-green: #27AE60; --exec-orange: #D35400; --exec-grey: #7F8C8D;
+            --rev-part: #118DFF; --rev-labor: #12239E; --rev-other: #E66C37;
+        }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg-light); color: var(--text-dark); margin: 0; padding: 0; min-height: 100vh; overflow-x: hidden; }
+        .hidden { display: none !important; }
+
+        #loadingOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.95); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .spinner { border: 4px solid #f3f3f3; border-top: 4px solid var(--gwm-red); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loading-text { margin-top: 15px; font-weight: bold; color: var(--gwm-dark); font-size: 16px; }
+
+        .login-wrapper { display: flex; align-items: center; justify-content: center; min-height: 100vh; background-color: var(--gwm-dark); background-image: linear-gradient(135deg, #1a1a1a 0%, #333333 100%); }
+        .login-card { background-color: var(--surface); padding: 2.5rem 2rem; border-radius: 12px; box-shadow: 0 15px 25px rgba(0,0,0,0.3); width: 100%; max-width: 26rem; box-sizing: border-box; border-top: 5px solid var(--gwm-red); }
+        .login-logo { display: flex; justify-content: center; margin-bottom: 1rem; text-align: center; }
+        .login-title { font-size: 1.5rem; font-weight: bold; color: var(--gwm-dark); text-align: center; margin: 0 0 1.5rem 0; }
+        .error-message { color: var(--gwm-red); font-size: 0.875rem; text-align: center; margin-bottom: 1rem; display: none; background: #fde8ec; padding: 10px; border-radius: 6px; font-weight: bold; }
+        .input-group { margin-bottom: 1.2rem; }
+        .input-group label { display: block; color: var(--text-dark); font-size: 0.875rem; font-weight: 600; margin-bottom: 0.4rem; }
+        .input-group input { width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 0.875rem; box-sizing: border-box; outline: none; transition: 0.2s; }
+        .input-group input:focus { border-color: var(--gwm-red); box-shadow: 0 0 0 2px rgba(144,12,63,0.2); }
+        .checkbox-group { display: flex; align-items: center; margin-bottom: 1.5rem; }
+        .checkbox-group input { width: 1rem; height: 1rem; accent-color: var(--gwm-red); cursor: pointer; }
+        .checkbox-group label { margin-left: 0.5rem; font-size: 0.875rem; color: var(--text-gray); cursor: pointer; }
+        .login-btn { width: 100%; padding: 0.75rem; background-color: var(--gwm-red); color: white; font-weight: bold; border-radius: 6px; border: none; cursor: pointer; transition: 0.2s; font-size: 1rem; }
+        .login-btn:hover { background-color: var(--gwm-red-hover); }
+        .login-btn:disabled { background-color: #d1d5db; cursor: not-allowed; }
+
+        #dashboardSection { display: flex; min-height: 100vh; background-color: var(--bg-light); }
+        .sidebar { width: 240px; background-color: var(--surface); border-right: 1px solid var(--border-color); padding: 20px 15px; position: sticky; top: 0; height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; transition: transform 0.3s ease; z-index: 1000; }
+        .sidebar-brand { display: flex; align-items: center; justify-content: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); }
+        .sidebar-menu { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; flex-grow: 1; overflow-y: auto; }
+        .sidebar-menu li a { display: flex; align-items: center; padding: 12px 15px; color: var(--text-dark); text-decoration: none; font-weight: 600; font-size: 14px; border-radius: 6px; transition: all 0.2s ease; gap: 10px; }
+        .sidebar-menu li a i { width: 20px; text-align: center; font-size: 16px; color: var(--text-gray); }
+        .sidebar-menu li a:hover { background-color: var(--bg-light); color: var(--gwm-red); }
+        .sidebar-menu li a:hover i { color: var(--gwm-red); }
+        .sidebar-menu li.active a { background-color: var(--gwm-red); color: white; }
+        .sidebar-menu li.active a i { color: white; }
+        .sidebar-footer { margin-top: auto; padding-top: 15px; border-top: 1px solid var(--border-color); }
+        .logout-btn { padding: 10px; background-color: var(--bg-light); border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; transition: 0.2s; color: var(--text-dark); }
+        .logout-btn:hover { background-color: #e2e2e2; color: var(--gwm-red); }
+
+        .main-content { flex-grow: 1; padding: 30px 40px; background-color: var(--bg-light); box-sizing: border-box; width: calc(100% - 240px); }
+        .mobile-header { display: none; justify-content: space-between; align-items: center; padding: 15px 20px; background: var(--surface); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 999; }
+        .menu-toggle { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--gwm-dark); }
+
+        .header-container { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; }
+        .title-area h1 { margin: 0; font-size: 24px; font-weight: normal; color: var(--text-gray); }
+        .title-area h2 { margin: 5px 0 0 0; font-size: 28px; font-weight: bold; color: var(--gwm-dark); }
+        .date-area { text-align: right; font-size: 13px; color: var(--text-gray); display: flex; gap: 20px; }
+        .date-box { background: var(--surface); padding: 8px 15px; border-radius: 6px; border: 1px solid var(--border-color); }
+        .date-box strong { display: block; color: var(--gwm-dark); font-size: 15px; }
+
+        .filter-section { background-color: var(--surface); padding: 15px 20px; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 30px; border: 1px solid var(--border-color); align-items: center; position: sticky; top: 10px; z-index: 100; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .filter-group { display: flex; align-items: center; gap: 10px; }
+        .filter-group label { font-weight: bold; font-size: 13px; color: var(--text-dark); }
+        .filter-group select { padding: 8px 12px; border-radius: 4px; border: 1px solid #ccc; font-size: 13px; min-width: 130px; outline: none; background: #fff; cursor: pointer; }
+        .filter-group select:focus { border-color: var(--gwm-red); }
+        .reset-filter-btn { padding: 8px 14px; background-color: var(--bg-light); color: var(--text-dark); border: 1px solid #ccc; border-radius: 4px; font-size: 13px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; margin-left: auto; }
+        .reset-filter-btn:hover { background-color: var(--gwm-red); color: white; border-color: var(--gwm-red); }
+
+        .kpi-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .kpi-box { background: var(--surface); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 2px 4px rgba(0,0,0,0.02); display: flex; align-items: center; gap: 15px; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
+        .kpi-box:hover { transform: translateY(-3px); box-shadow: 0 6px 12px rgba(0,0,0,0.05); }
+        .kpi-box.clickable { cursor: pointer; }
+        .kpi-box.clickable:hover { border-color: var(--gwm-red); box-shadow: 0 6px 14px rgba(144,12,63,0.12); }
+        .kpi-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+        .kpi-icon.primary { background: #fde8ec; color: var(--gwm-red); }
+        .kpi-icon.success { background: #e8f5e9; color: var(--exec-green); }
+        .kpi-icon.info { background: #e3f2fd; color: var(--exec-blue); }
+        .kpi-icon.warning { background: #fbeee6; color: var(--exec-orange); }
+        .kpi-icon.neutral { background: #f0f3f4; color: var(--exec-grey); }
+        .kpi-content { flex-grow: 1; }
+        .kpi-title { font-size: 13px; font-weight: bold; color: var(--text-gray); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .kpi-val-primary { color: var(--gwm-red); font-size: 28px; font-weight: bold; }
+        .kpi-val-success { color: var(--exec-green); font-size: 28px; font-weight: bold; }
+        .kpi-val-info { color: var(--exec-blue); font-size: 28px; font-weight: bold; }
+        .kpi-val-warning { color: var(--exec-orange); font-size: 28px; font-weight: bold; }
+        .kpi-val-neutral { color: var(--gwm-dark); font-size: 28px; font-weight: bold; }
+
+        /* Revenue Layout */
+        .rev-top-grid { display: grid; grid-template-columns: 160px 1fr 1fr; gap: 16px; margin-bottom: 24px; align-items: stretch; }
+        .rev-ro-card { background: var(--surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .rev-ro-card .rev-ro-label { font-size: 14px; font-weight: 600; color: var(--text-dark); line-height: 1.3; margin-bottom: 8px; }
+        .rev-ro-card .rev-ro-val { font-size: 28px; font-weight: bold; color: var(--gwm-dark); }
+        .rev-group-box { background: var(--surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 16px 16px 16px; display: flex; flex-direction: column; }
+        .rev-group-header { text-align: center; font-size: 14px; font-weight: bold; color: var(--gwm-dark); border: 1px solid #999; padding: 6px 10px; margin-bottom: 12px; background: #fafafa; border-radius: 4px; }
+        .rev-metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; flex-grow: 1; align-items: center; }
+        .rev-metric-item .rev-m-label { font-size: 11px; font-weight: 600; margin-bottom: 6px; line-height: 1.2; }
+        .rev-metric-item .rev-m-val { font-size: 20px; font-weight: bold; }
+        .rev-c-ttl { color: var(--gwm-dark); } .rev-c-part { color: var(--rev-part); } .rev-c-labor { color: var(--rev-labor); } .rev-c-other { color: var(--rev-other); }
+        .rev-bottom-grid { display: grid; grid-template-columns: 1fr 2.2fr; gap: 20px; margin-bottom: 30px; }
+        .rev-chart-title { margin: 0 0 10px 0; font-size: 15px; font-weight: bold; color: var(--gwm-dark); }
+
+        /* SSOS Layout */
+        .ssos-header-bar { display: flex; justify-content: space-between; align-items: center; background: var(--surface); padding: 15px 20px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .ssos-header-bar h3 { margin: 0; font-size: 20px; color: var(--gwm-dark); }
+        .ssos-period-badge { font-size: 16px; font-weight: bold; color: var(--gwm-red); background: #fde8ec; padding: 6px 14px; border-radius: 6px; }
+        .ssos-kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin-bottom: 25px; }
+        .ssos-card { background: var(--surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px 12px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+        .ssos-card-target-lbl { font-size: 12px; color: var(--text-gray); font-weight: 600; }
+        .ssos-card-target-val { font-size: 20px; font-weight: bold; color: var(--gwm-dark); }
+        .ssos-card-divider { border-top: 1px dashed var(--border-color); margin: 4px 0; }
+        .ssos-card-res-lbl { font-size: 12px; color: var(--text-gray); font-weight: 600; }
+        .ssos-card-res-val { font-size: 24px; font-weight: bold; color: var(--gwm-red); }
+        .ssos-status { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; background: #f0f3f4; color: var(--text-gray); }
+        .ssos-status.pass { background: #e8f5e9; color: var(--exec-green); }
+        .ssos-status.fail { background: #fde8ec; color: var(--gwm-red); }
+        .ssos-row-summary { background-color: #fde8ec !important; font-weight: bold; }
+
+        .chart-container { height: 380px; width: 100%; margin-bottom: 40px; position: relative; background: var(--surface); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); box-sizing: border-box; }
+        canvas { cursor: pointer; }
+        .retention-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+
+        .bottom-section { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; margin-bottom: 40px; align-items: start; }
+        .ranking-column { display: flex; flex-direction: column; gap: 20px; }
+        .table-wrapper { background: var(--surface); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); overflow-x: auto; }
+        .table-wrapper h3 { margin: 0 0 15px 0; font-size: 15px; color: var(--gwm-dark); border-bottom: 2px solid var(--gwm-red); display: inline-block; padding-bottom: 5px; }
+        table.summary-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        table.summary-table th, table.summary-table td { padding: 10px; border-bottom: 1px solid var(--border-color); text-align: right; white-space: nowrap; }
+        table.summary-table th { font-weight: bold; background: var(--bg-light); color: var(--text-dark); border-bottom: 2px solid var(--border-color); }
+        table.summary-table th:first-child, table.summary-table td:first-child { text-align: left; }
+        .text-green { color: var(--exec-green); font-weight: bold; }
+        .text-red { color: var(--gwm-red); font-weight: bold; }
+
+        .raw-data-section { background-color: var(--surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-top: 30px; }
+        .raw-data-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .raw-data-header h3 { margin: 0; font-size: 18px; color: var(--gwm-dark); }
+        .export-btn { padding: 8px 16px; background-color: var(--gwm-red); color: white; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .export-btn:hover { background-color: var(--gwm-red-hover); }
+        .export-btn:disabled { background-color: #d1d5db; cursor: not-allowed; color: #999; }
+
+        table.dataTable thead th { background-color: var(--gwm-dark); color: white; border-bottom: none; font-size: 13px; padding: 12px 10px; white-space: nowrap; }
+        table.dataTable tbody td { font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
+        table.dataTable tbody tr:hover { background-color: var(--bg-light); }
+        .dataTables_wrapper .dataTables_filter input { border: 1px solid #ccc; border-radius: 4px; padding: 6px 10px; outline: none; margin-bottom: 10px; }
+        .dataTables_wrapper .dataTables_filter input:focus { border-color: var(--gwm-red); }
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current { background: var(--gwm-red) !important; color: white !important; border: 1px solid var(--gwm-red) !important; border-radius: 4px; }
+        .dataTables_wrapper .dataTables_paginate .paginate_button:hover { background: var(--gwm-red-hover) !important; color: white !important; border-color: var(--gwm-red-hover) !important; }
+
+        .tab-section { display: none; animation: fadeIn 0.3s ease; }
+        .tab-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .error-banner { color: #D31145; background-color: #fde8ec; border-left: 5px solid #D31145; border-radius: 4px; padding: 15px; margin-bottom: 20px; font-weight: bold; display: none; font-size: 13px; }
+        .scrollable-chart { overflow-x: auto; overflow-y: hidden; display: block; }
+        .scrollable-chart::-webkit-scrollbar { height: 8px; }
+        .scrollable-chart::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        .scrollable-chart::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+        .scrollable-chart::-webkit-scrollbar-thumb:hover { background: #900C3F; }
+
+        @media (max-width: 1200px) { .rev-top-grid, .rev-bottom-grid { grid-template-columns: 1fr; } .ssos-kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 1024px) { .bottom-section, .retention-charts { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) {
+            #dashboardSection { flex-direction: column; }
+            .sidebar { position: fixed; transform: translateX(-100%); width: 260px; box-shadow: 4px 0 10px rgba(0,0,0,0.1); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { width: 100%; padding: 15px; }
+            .mobile-header { display: flex; }
+            .header-container { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .date-area { width: 100%; justify-content: space-between; }
+            .filter-section { flex-direction: column; align-items: stretch; position: static; box-shadow: none; border: none; background: transparent; padding: 0; margin-bottom: 20px; }
+            .filter-group { flex-direction: column; align-items: flex-start; gap: 5px; }
+            .filter-group select { width: 100%; }
+            .reset-filter-btn { width: 100%; justify-content: center; margin-left: 0; }
+            .kpi-container, .ssos-kpi-grid { grid-template-columns: 1fr; }
+            .kpi-box { width: 100%; box-sizing: border-box; }
+            .rev-metrics-row { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loadingOverlay" class="hidden">
+        <div class="spinner"></div>
+        <div class="loading-text" id="loadingText">กำลังดึงข้อมูลจากระบบ GWM...</div>
+    </div>
+
+    <!-- Login -->
+    <div id="loginSection" class="login-wrapper">
+        <div class="login-card">
+            <div class="login-logo" style="flex-direction: column; align-items: center; gap: 8px;">
+                <img src="image_1d197f.png" alt="GWM Logo" style="max-width: 200px; height: auto;">
+                <span style="color: var(--gwm-dark); font-size: 0.9rem; font-weight: bold; letter-spacing: 2px;">AFTERSALES</span>
+            </div>
+            <h1 class="login-title">Partner Portal Login</h1>
+            <div id="error-message" class="error-message"><i class="fas fa-exclamation-circle"></i> เกิดข้อผิดพลาดในการเชื่อมต่อระบบ Login</div>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="input-group"><label for="username">User Name (Store Name)</label><input type="text" id="username" placeholder="Enter store name" required></div>
+                <div class="input-group"><label for="password">Password</label><input type="password" id="password" placeholder="Enter password" required></div>
+                <div class="checkbox-group"><input type="checkbox" id="remember"><label for="remember">Keep me signed in</label></div>
+                <button type="submit" id="submitBtn" class="login-btn">Log In</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardSection" class="hidden">
+        <div class="mobile-header">
+            <img src="image_1d197f.png" alt="GWM Logo" style="height: 28px; width: auto;">
+            <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        </div>
+
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-brand" style="flex-direction: column; gap: 6px;">
+                <img src="image_1d197f.png" alt="GWM Logo" style="max-width: 170px; height: auto; display: block;">
+                <span style="color: var(--gwm-dark); font-size: 0.85rem; font-weight: bold; letter-spacing: 1.5px;">AFTERSALES</span>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="active" data-tab="summary"><a href="#summary" onclick="switchTab('summary', event)"><i class="fas fa-chart-pie"></i> Summary</a></li>
+                <li data-tab="csi"><a href="#csi" onclick="switchTab('csi', event)"><i class="fas fa-smile"></i> CSI Score</a></li>
+                <li data-tab="bp-csi"><a href="#bp-csi" onclick="switchTab('bp-csi', event)"><i class="fas fa-paint-roller"></i> BP CSI Score</a></li>
+                <li data-tab="part"><a href="#part" onclick="switchTab('part', event)"><i class="fas fa-cogs"></i> Part Purchase</a></li>
+                <li data-tab="accessory"><a href="#accessory" onclick="switchTab('accessory', event)"><i class="fas fa-gem"></i> Acc Purchase</a></li>
+                <li data-tab="repair"><a href="#repair" onclick="switchTab('repair', event)"><i class="fas fa-tools"></i> Repair Order</a></li>
+                <li data-tab="retention"><a href="#retention" onclick="switchTab('retention', event)"><i class="fas fa-user-check"></i> Retention Rate</a></li>
+                <li data-tab="revenue"><a href="#revenue" onclick="switchTab('revenue', event)"><i class="fas fa-file-invoice-dollar"></i> Revenue</a></li>
+                <li data-tab="ssos"><a href="#ssos" onclick="switchTab('ssos', event)"><i class="fas fa-clipboard-check"></i> SSOS Result</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> ออกจากระบบ</button>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <div class="header-container">
+                <div class="title-area">
+                    <h1 id="displayStoreName">กำลังโหลดข้อมูล...</h1>
+                    <h2 id="pageTitle" style="color: var(--gwm-dark);">Overall Summary</h2>
+                </div>
+                <div class="date-area">
+                    <div class="date-box"><strong id="displayUpdateDate">--</strong> Update as of</div>
+                    <div class="date-box"><strong id="displayReportDate">--</strong> Report date</div>
+                </div>
+            </div>
+
+            <!-- Sticky Filter Bar -->
+            <div class="filter-section">
+                <div class="filter-group">
+                    <label for="storeFilter"><i class="fas fa-store"></i> Partner Store:</label>
+                    <select id="storeFilter" disabled><option value="">-- Loading... --</option></select>
+                </div>
+                <div class="filter-group">
+                    <label for="yearFilter"><i class="far fa-calendar-alt"></i> Year:</label>
+                    <select id="yearFilter"><option value="">-- All Years --</option></select>
+                </div>
+                <div class="filter-group">
+                    <label for="quarterFilter"><i class="fas fa-chart-bar"></i> Quarter:</label>
+                    <select id="quarterFilter">
+                        <option value="">-- All Quarters --</option>
+                        <option value="Q1">Q1 (Jan-Mar)</option><option value="Q2">Q2 (Apr-Jun)</option>
+                        <option value="Q3">Q3 (Jul-Sep)</option><option value="Q4">Q4 (Oct-Dec)</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="monthFilter"><i class="far fa-calendar"></i> Month:</label>
+                    <select id="monthFilter"><option value="">-- All Months --</option></select>
+                </div>
+                <div class="filter-group hidden" id="jobTypeFilterGroup">
+                    <label for="jobTypeFilter"><i class="fas fa-wrench"></i> Job Type:</label>
+                    <select id="jobTypeFilter">
+                        <option value="">-- All Job Types --</option>
+                        <option value="PM">PM</option><option value="GR">GR</option><option value="WA">WA</option><option value="GW">GW</option><option value="BCS">BCS</option>
+                    </select>
+                </div>
+                <button type="button" class="reset-filter-btn" onclick="resetFilters()" title="ล้างตัวกรองทั้งหมด"><i class="fas fa-undo"></i> Reset</button>
+            </div>
+
+            <!-- TAB 0: Summary -->
+            <div id="section-summary" class="tab-section active">
+                <h3 style="margin-top:0; margin-bottom: 20px; color: var(--gwm-dark); border-bottom: 2px solid var(--gwm-red); display: inline-block; padding-bottom: 5px;">Overall Performance Summary</h3>
+                <div class="kpi-container">
+                    <div class="kpi-box clickable" onclick="switchTab('csi')"><div class="kpi-icon primary"><i class="fas fa-smile"></i></div><div class="kpi-content"><div class="kpi-title">Avg CSI Score</div><div class="kpi-val-primary" id="kpiSumCSI">--%</div></div></div>
+                    <div class="kpi-box clickable" onclick="switchTab('csi')"><div class="kpi-icon success"><i class="fas fa-heart"></i></div><div class="kpi-content"><div class="kpi-title">Avg NPS Score</div><div class="kpi-val-success" id="kpiSumNPS">--%</div></div></div>
+                    <div class="kpi-box clickable" onclick="switchTab('bp-csi')"><div class="kpi-icon primary"><i class="fas fa-paint-roller"></i></div><div class="kpi-content"><div class="kpi-title">Avg BP CSI Score</div><div class="kpi-val-primary" id="kpiSumBpCSI">--%</div></div></div>
+                    <div class="kpi-box clickable" onclick="switchTab('bp-csi')"><div class="kpi-icon success"><i class="fas fa-heart"></i></div><div class="kpi-content"><div class="kpi-title">Avg BP NPS Score</div><div class="kpi-val-success" id="kpiSumBpNPS">--%</div></div></div>
+                    <div class="kpi-box clickable" onclick="switchTab('part')"><div class="kpi-icon info"><i class="fas fa-boxes"></i></div><div class="kpi-content"><div class="kpi-title">Part Purchase (THB)</div><div class="kpi-val-info" id="kpiSumPart">--</div></div></div>
+                    <div class="kpi-box clickable" onclick="switchTab('accessory')"><div class="kpi-icon warning"><i class="fas fa-gem"></i></div><div class="kpi-content"><div class="kpi-title">Acc Purchase (THB)</div><div class="kpi-val-warning" id="kpiSumAcc">--</div></div></div>
+                    <div class="kpi-box clickable" onclick="switchTab('repair')"><div class="kpi-icon neutral"><i class="fas fa-wrench"></i></div><div class="kpi-content"><div class="kpi-title">Total Repair Order</div><div class="kpi-val-neutral" id="kpiSumRO">--</div></div></div>
+                    <div class="kpi-box clickable" onclick="switchTab('retention')"><div class="kpi-icon success"><i class="fas fa-user-check"></i></div><div class="kpi-content"><div class="kpi-title">Retention Rate (Yes)</div><div class="kpi-val-success" id="kpiSumRetention">--%</div></div></div>
+                    <div class="kpi-box clickable" onclick="switchTab('revenue')"><div class="kpi-icon info"><i class="fas fa-file-invoice-dollar"></i></div><div class="kpi-content"><div class="kpi-title">Revenue per RO (THB)</div><div class="kpi-val-info" id="kpiSumRevPerRO">--</div></div></div>
+                    <div class="kpi-box clickable" onclick="switchTab('ssos')"><div class="kpi-icon primary"><i class="fas fa-clipboard-check"></i></div><div class="kpi-content"><div class="kpi-title">SSOS Result</div><div class="kpi-val-primary" id="kpiSumSsos">--%</div></div></div>
+                </div>
+            </div>
+
+            <!-- TAB 1: CSI -->
+            <div id="section-csi" class="tab-section">
+                <div class="kpi-container">
+                    <div class="kpi-box"><div class="kpi-icon primary"><i class="fas fa-smile"></i></div><div class="kpi-content"><div class="kpi-title">CSI Score (Avg)</div><div class="kpi-val-primary" id="kpiCSI">--%</div></div></div>
+                    <div class="kpi-box"><div class="kpi-icon success"><i class="fas fa-heart"></i></div><div class="kpi-content"><div class="kpi-title">NPS Score (Avg)</div><div class="kpi-val-success" id="kpiNPS">--%</div></div></div>
+                    <div class="kpi-box"><div class="kpi-icon neutral"><i class="fas fa-users"></i></div><div class="kpi-content"><div class="kpi-title">Total Records</div><div class="kpi-val-neutral" id="kpiSample">--</div></div></div>
+                </div>
+                <div class="chart-container"><canvas id="csiChart"></canvas></div>
+                <div class="bottom-section">
+                    <div class="ranking-column">
+                        <div class="table-wrapper"><h3>%CSI Top 5</h3><table class="summary-table" id="tableTop"><thead><tr><th>Store Name</th><th>CSI Score</th></tr></thead><tbody></tbody></table></div>
+                        <div class="table-wrapper"><h3>%CSI Bottom 5</h3><table class="summary-table" id="tableBottom"><thead><tr><th>Store Name</th><th>CSI Score</th></tr></thead><tbody></tbody></table></div>
+                    </div>
+                    <div class="table-wrapper"><h3>Monthly Details</h3><table class="summary-table" id="tableDetail"><thead><tr><th>Month</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Q5</th><th>Q6</th><th>Q7</th><th>Q8</th><th>CSI</th><th>NPS</th></tr></thead><tbody></tbody></table></div>
+                </div>
+                <div class="raw-data-section">
+                    <div class="raw-data-header"><h3><i class="fas fa-database"></i> CSI Raw Data</h3><button id="btnExportExcel" class="export-btn" onclick="exportToExcel()" disabled><i class="fas fa-file-excel"></i> Export Excel</button></div>
+                    <table id="rawDataTable" class="display" style="width:100%">
+                        <thead><tr><th>Report Month</th><th>Arrival Time</th><th>Delivery Time</th><th>Store Name</th><th>Repair Order</th><th>Repair Item Name</th><th>Q1</th><th>Q1 Cmt</th><th>Q2</th><th>Q2 Cmt</th><th>Q3</th><th>Q3 Cmt</th><th>Q4</th><th>Q4 Cmt</th><th>Q5</th><th>Q5 Cmt</th><th>Q6</th><th>Q6 Cmt</th><th>Q7</th><th>Q7 Cmt</th><th>Q8</th><th>Q8 Cmt</th><th>Q9</th><th>Q9 Cmt</th><th>Other Cmt</th></tr></thead>
+                        <tbody id="rawTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 2: BP CSI -->
+            <div id="section-bp-csi" class="tab-section">
+                <div class="kpi-container">
+                    <div class="kpi-box"><div class="kpi-icon primary"><i class="fas fa-paint-roller"></i></div><div class="kpi-content"><div class="kpi-title">BP CSI Score</div><div class="kpi-val-primary" id="kpiBpCSI">--%</div></div></div>
+                    <div class="kpi-box"><div class="kpi-icon success"><i class="fas fa-heart"></i></div><div class="kpi-content"><div class="kpi-title">BP NPS Score</div><div class="kpi-val-success" id="kpiBpNPS">--%</div></div></div>
+                    <div class="kpi-box"><div class="kpi-icon neutral"><i class="fas fa-users"></i></div><div class="kpi-content"><div class="kpi-title">Total Records</div><div class="kpi-val-neutral" id="kpiBpSample">--</div></div></div>
+                </div>
+                <div id="bpCsiErrorMsg" class="error-banner"></div>
+                <div class="chart-container"><canvas id="bpCsiChart"></canvas></div>
+                <div class="bottom-section">
+                    <div class="ranking-column">
+                        <div class="table-wrapper"><h3>%CSI Top 5</h3><table class="summary-table" id="tableBpTop"><thead><tr><th>Store Name</th><th>CSI Score</th></tr></thead><tbody></tbody></table></div>
+                        <div class="table-wrapper"><h3>%CSI Bottom 5</h3><table class="summary-table" id="tableBpBottom"><thead><tr><th>Store Name</th><th>CSI Score</th></tr></thead><tbody></tbody></table></div>
+                    </div>
+                    <div class="table-wrapper"><h3>Monthly Details</h3><table class="summary-table" id="tableBpDetail"><thead><tr><th>Month</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Q5</th><th>Q6</th><th>Q7</th><th>Q8</th><th>Q9</th><th>BP CSI</th><th>NPS</th></tr></thead><tbody></tbody></table></div>
+                </div>
+                <div class="raw-data-section">
+                    <div class="raw-data-header"><h3><i class="fas fa-database"></i> BP CSI Raw Data</h3><button id="btnExportBpExcel" class="export-btn" onclick="exportBpToExcel()" disabled><i class="fas fa-file-excel"></i> Export Excel</button></div>
+                    <table id="rawBpDataTable" class="display" style="width:100%">
+                        <thead><tr><th>Report Month</th><th>Arrival Time</th><th>Delivery Time</th><th>Store Name</th><th>Repair Order</th><th>Repair Item Name</th><th>Q1</th><th>Q1 Cmt</th><th>Q2</th><th>Q2 Cmt</th><th>Q3</th><th>Q3 Cmt</th><th>Q4</th><th>Q4 Cmt</th><th>Q5</th><th>Q5 Cmt</th><th>Q6</th><th>Q6 Cmt</th><th>Q7</th><th>Q7 Cmt</th><th>Q8</th><th>Q8 Cmt</th><th>Q9</th><th>Q9 Cmt</th><th>Q10</th><th>Q10 Cmt</th><th>Other Cmt</th></tr></thead>
+                        <tbody id="rawBpTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 3: Part purchase -->
+            <div id="section-part" class="tab-section">
+                <div class="kpi-container">
+                    <div class="kpi-box"><div class="kpi-icon neutral"><i class="fas fa-bullseye"></i></div><div class="kpi-content"><div class="kpi-title">Total Target</div><div class="kpi-val-neutral" id="kpiPartTarget">--</div></div></div>
+                    <div class="kpi-box"><div class="kpi-icon info"><i class="fas fa-shopping-cart"></i></div><div class="kpi-content"><div class="kpi-title">Total Purchase</div><div class="kpi-val-info" id="kpiPartPurchase">--</div></div></div>
+                    <div class="kpi-box"><div class="kpi-icon success"><i class="fas fa-check-circle"></i></div><div class="kpi-content"><div class="kpi-title">% Achieved</div><div class="kpi-val-success" id="kpiPartAchieved">--</div></div></div>
+                </div>
+                <div id="partErrorMsg" class="error-banner"></div>
+                <div class="chart-container" style="height: 400px;"><canvas id="partPurchaseChart"></canvas></div>
+            </div>
+
+            <!-- TAB 4: Accessory purchase -->
+            <div id="section-accessory" class="tab-section">
+                <div class="kpi-container">
+                    <div class="kpi-box"><div class="kpi-icon warning"><i class="fas fa-gem"></i></div><div class="kpi-content"><div class="kpi-title">Total Purchase</div><div class="kpi-val-warning" id="kpiAccPurchase">--</div></div></div>
+                </div>
+                <div id="accErrorMsg" class="error-banner"></div>
+                <div class="chart-container" style="height: 400px;"><canvas id="accPurchaseChart"></canvas></div>
+            </div>
+
+            <!-- TAB 5: Repair order -->
+            <div id="section-repair" class="tab-section">
+                <div class="kpi-box" style="margin-bottom:20px; justify-content:center; text-align:center; padding: 30px;">
+                    <div class="kpi-content"><div class="kpi-val-neutral" id="kpiRoTotal" style="font-size:48px;">--</div><div class="kpi-title" style="font-size:16px;">Total Repair Order</div></div>
+                </div>
+                <div class="kpi-container">
+                    <div class="kpi-box"><div class="kpi-content" style="text-align:center;"><div class="kpi-val-info" id="kpiRoPM">--</div><div class="kpi-title">PM</div></div></div>
+                    <div class="kpi-box"><div class="kpi-content" style="text-align:center;"><div class="kpi-val-info" id="kpiRoGR">--</div><div class="kpi-title">GR</div></div></div>
+                    <div class="kpi-box"><div class="kpi-content" style="text-align:center;"><div class="kpi-val-neutral" id="kpiRoWA">--</div><div class="kpi-title">WA</div></div></div>
+                    <div class="kpi-box"><div class="kpi-content" style="text-align:center;"><div class="kpi-val-primary" id="kpiRoGW">--</div><div class="kpi-title">GW</div></div></div>
+                    <div class="kpi-box"><div class="kpi-content" style="text-align:center;"><div class="kpi-val-success" id="kpiRoBCS">--</div><div class="kpi-title">BCS</div></div></div>
+                </div>
+                <div id="roErrorMsg" class="error-banner"></div>
+                <div class="chart-container" style="height: 350px;"><canvas id="roChart"></canvas></div>
+                <div class="bottom-section" style="grid-template-columns: 1fr; margin-top: 20px;">
+                    <div class="table-wrapper">
+                        <h3>Repair Order Details</h3>
+                        <table class="summary-table" id="tableRoDetail">
+                            <thead><tr><th>Job type</th><th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>May</th><th>Jun</th><th>Jul</th><th>Aug</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dec</th><th>Total</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 6: Retention Rate -->
+            <div id="section-retention" class="tab-section">
+                <h3 style="margin-top:0; margin-bottom: 20px; color: var(--gwm-dark); border-bottom: 2px solid var(--gwm-red); display: inline-block; padding-bottom: 5px;">Retention Rate Summary</h3>
+                <div id="retentionErrorMsg" class="error-banner"></div>
+                <div class="retention-charts">
+                    <div class="chart-container" style="height: 450px; display: flex; justify-content: center; align-items: center;"><canvas id="retentionPieChart"></canvas></div>
+                    <div class="chart-container scrollable-chart" style="height: 450px;"><div id="retentionBarWrapper" style="position: relative; height: 100%; min-width: 100%;"><canvas id="retentionBarChart"></canvas></div></div>
+                </div>
+                <div class="raw-data-section">
+                    <div class="raw-data-header"><h3><i class="fas fa-database"></i> Retention Raw Data</h3><button id="btnExportRetExcel" class="export-btn" onclick="exportRetToExcel()" disabled><i class="fas fa-file-excel"></i> Export Excel</button></div>
+                    <table id="rawRetDataTable" class="display" style="width:100%">
+                        <thead><tr><th>Store Name</th><th>VIN</th><th>Retention LV3</th><th>Next PM</th></tr></thead>
+                        <tbody id="rawRetTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 7: Revenue -->
+            <div id="section-revenue" class="tab-section">
+                <div id="revenueErrorMsg" class="error-banner"></div>
+                <div class="rev-top-grid">
+                    <div class="rev-ro-card"><div class="rev-ro-label">Repair order<br>(YTD)</div><div class="rev-ro-val" id="kpiRevRO">--</div></div>
+                    <div class="rev-group-box">
+                        <div class="rev-group-header">Revenue (YTD)</div>
+                        <div class="rev-metrics-row">
+                            <div class="rev-metric-item"><div class="rev-m-label rev-c-ttl">TTL Revenue</div><div class="rev-m-val rev-c-ttl" id="kpiRevTTL">--</div></div>
+                            <div class="rev-metric-item"><div class="rev-m-label rev-c-part">Part revenue</div><div class="rev-m-val rev-c-part" id="kpiRevPart">--</div></div>
+                            <div class="rev-metric-item"><div class="rev-m-label rev-c-labor">Labor revenue</div><div class="rev-m-val rev-c-labor" id="kpiRevLabor">--</div></div>
+                            <div class="rev-metric-item"><div class="rev-m-label rev-c-other">Other revenue</div><div class="rev-m-val rev-c-other" id="kpiRevOther">--</div></div>
+                        </div>
+                    </div>
+                    <div class="rev-group-box">
+                        <div class="rev-group-header">Revenue per RO (YTD)</div>
+                        <div class="rev-metrics-row">
+                            <div class="rev-metric-item"><div class="rev-m-label rev-c-ttl">TTL revenue per RO (THB)</div><div class="rev-m-val rev-c-ttl" id="kpiRevPerRoTTL">--</div></div>
+                            <div class="rev-metric-item"><div class="rev-m-label rev-c-part">Part revenue per RO (THB)</div><div class="rev-m-val rev-c-part" id="kpiRevPerRoPart">--</div></div>
+                            <div class="rev-metric-item"><div class="rev-m-label rev-c-labor">Labor revenue per RO (THB)</div><div class="rev-m-val rev-c-labor" id="kpiRevPerRoLabor">--</div></div>
+                            <div class="rev-metric-item"><div class="rev-m-label rev-c-other">Other revenue per RO (THB)</div><div class="rev-m-val rev-c-other" id="kpiRevPerRoOther">--</div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container" style="height: 400px; margin-bottom: 24px;">
+                    <h3 class="rev-chart-title">Partner revenue (MTHB)</h3>
+                    <div style="position: relative; height: calc(100% - 28px); width: 100%;"><canvas id="revMonthlyChart"></canvas></div>
+                </div>
+                <div class="rev-bottom-grid">
+                    <div class="chart-container" style="height: 380px; margin-bottom: 0;">
+                        <h3 class="rev-chart-title">Part revenue by type</h3>
+                        <div style="position: relative; height: calc(100% - 28px); width: 100%;"><canvas id="revPieChart"></canvas></div>
+                    </div>
+                    <div class="chart-container" style="height: 380px; margin-bottom: 0;">
+                        <h3 class="rev-chart-title">Job revenue per RO (THB)</h3>
+                        <div style="position: relative; height: calc(100% - 28px); width: 100%;"><canvas id="revPerRoChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 8: SSOS Result -->
+            <div id="section-ssos" class="tab-section">
+                <div id="ssosErrorMsg" class="error-banner"></div>
+                <div class="ssos-header-bar">
+                    <h3><i class="fas fa-award" style="color:var(--gwm-red);"></i> SMART Service Operation Standard (SSOS)</h3>
+                    <div class="ssos-period-badge" id="ssosPeriodLabel">--</div>
+                </div>
+                <div class="ssos-kpi-grid">
+                    <div class="ssos-card">
+                        <div><div class="ssos-card-target-lbl">SSOS Target</div><div class="ssos-card-target-val">80.00%</div></div>
+                        <div class="ssos-card-divider"></div>
+                        <div><div class="ssos-card-res-lbl">SSOS Result</div><div class="ssos-card-res-val" id="kpiSsosTotal">--</div></div>
+                        <div><span class="ssos-status" id="statusSsosTotal">TBC</span></div>
+                    </div>
+                    <div class="ssos-card">
+                        <div><div class="ssos-card-target-lbl">Manpower Target</div><div class="ssos-card-target-val">100%</div></div>
+                        <div class="ssos-card-divider"></div>
+                        <div><div class="ssos-card-res-lbl">Manpower Result</div><div class="ssos-card-res-val" id="kpiSsosManpower">--</div></div>
+                        <div><span class="ssos-status" id="statusSsosManpower">TBC</span></div>
+                    </div>
+                    <div class="ssos-card">
+                        <div><div class="ssos-card-target-lbl">Tool and Equipment Target</div><div class="ssos-card-target-val">100%</div></div>
+                        <div class="ssos-card-divider"></div>
+                        <div><div class="ssos-card-res-lbl">Tool &amp; Equipment Result</div><div class="ssos-card-res-val" id="kpiSsosTools">--</div></div>
+                        <div><span class="ssos-status" id="statusSsosTools">TBC</span></div>
+                    </div>
+                    <div class="ssos-card">
+                        <div style="margin: auto 0;">
+                            <div class="ssos-card-target-lbl">Mobile Service /<br>Courtesy Car</div>
+                            <div class="ssos-card-res-val" id="kpiSsosMobile" style="margin-top: 12px;">TBC</div>
+                        </div>
+                    </div>
+                    <div class="ssos-card">
+                        <div style="margin: auto 0;">
+                            <div class="ssos-card-target-lbl">Safety Stock<br>(Fast Moving)</div>
+                            <div class="ssos-card-res-val" style="margin-top: 12px; color: var(--text-gray);">TBC</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <h3>SSOS Monthly Breakdown</h3>
+                    <table class="summary-table" id="tableSsosDetail">
+                        <thead>
+                            <tr>
+                                <th style="width: 45px;">No.</th><th>Topic</th>
+                                <th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>May</th><th>Jun</th>
+                                <th>Jul</th><th>Aug</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dec</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        Chart.register(ChartDataLabels);
+
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzog_FgySl_uDt6ocr4gSWGZO4TiYV0gF9HIg3fNticqoQg2OTSxFVXGp5bF5lRXBh1/exec";
+
+        let authToken = "", loggedInUser = "", isAdmin = false, sessionExpiredHandled = false;
+        let rawSummaryData = [], rawCsiTableData = [], rawPartData = [], rawAccData = [];
+        let rawBpCsiData = [], rawBpRawData = [], rawRepairData = [], rawRetentionData = [];
+        let rawRevenueData = [], rawSsosData = [];
+        let currentFilteredRawData = [], currentFilteredBpRawData = [], currentFilteredRetData = [];
+
+        let csiChartInstance = null, partChartInstance = null, accChartInstance = null;
+        let bpCsiChartInstance = null, roChartInstance = null, retentionChartInstance = null, retentionBarChartInstance = null;
+        let revMonthlyChartInstance = null, revPieChartInstance = null, revPerRoChartInstance = null;
+
+        let COL_STORE = 'PS_Information[PS_Store]';
+        let COL_MONTH = 'LocalDateTable_f4f7a720-66a5-4ed5-b02a-903525bbc4ff[Month]';
+        let COL_CSI = '[TTL_CSI_Score]', COL_NPS = '[Q9_score]';
+        let COL_Q = ['[Q1_score]','[Q2_score]','[Q3_score]','[Q4_score]','[Q5_score]','[Q6_score]','[Q7_score]','[Q8_score]'];
+
+        const QUARTER_MAP = { "January":"Q1","February":"Q1","March":"Q1","April":"Q2","May":"Q2","June":"Q2","July":"Q3","August":"Q3","September":"Q3","October":"Q4","November":"Q4","December":"Q4" };
+        const MONTH_ORDER_MAP = { "January":1,"February":2,"March":3,"April":4,"May":5,"June":6,"July":7,"August":8,"September":9,"October":10,"November":11,"December":12 };
+        window.availableMonths = [];
+
+        const d = new Date();
+        const dateStr = d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'2-digit' }).replace(/ /g, '-');
+        document.getElementById('displayUpdateDate').textContent = dateStr;
+        document.getElementById('displayReportDate').textContent = dateStr;
+
+        window.onload = function() {
+            const savedToken = localStorage.getItem("gwm_token") || sessionStorage.getItem("gwm_token");
+            if (savedToken) {
+                authToken = savedToken;
+                loggedInUser = localStorage.getItem("gwm_user") || sessionStorage.getItem("gwm_user") || "";
+                isAdmin = ((localStorage.getItem("gwm_is_admin") || sessionStorage.getItem("gwm_is_admin")) === "true");
+                showDashboard();
+            }
+        };
+
+        function showLoading() { document.getElementById('loadingOverlay').classList.remove('hidden'); }
+        function hideLoading() { document.getElementById('loadingOverlay').classList.add('hidden'); }
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById('username').value.trim();
+            const passwordInput = document.getElementById('password').value.trim();
+            const errorMsg = document.getElementById('error-message');
+            const submitBtn = document.getElementById('submitBtn');
+            errorMsg.style.display = 'none'; submitBtn.disabled = true; submitBtn.textContent = 'Verifying...';
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: "login", username: usernameInput, password: passwordInput }),
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+                });
+                const result = await response.json();
+                if (result.status === "success" && result.token) {
+                    authToken = result.token; loggedInUser = result.username || usernameInput; isAdmin = (result.isAdmin === true);
+                    const storage = document.getElementById('remember').checked ? localStorage : sessionStorage;
+                    storage.setItem("gwm_token", authToken); storage.setItem("gwm_user", loggedInUser); storage.setItem("gwm_is_admin", String(isAdmin));
+                    showDashboard();
+                } else {
+                    errorMsg.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${result.message || 'User Name หรือ Password ไม่ถูกต้อง'}`;
+                    errorMsg.style.display = 'block';
+                }
+            } catch (error) {
+                errorMsg.innerHTML = '<i class="fas fa-wifi"></i> เกิดข้อผิดพลาดในการเชื่อมต่อระบบ Login';
+                errorMsg.style.display = 'block';
+            } finally {
+                submitBtn.disabled = false; submitBtn.textContent = 'Log In';
+            }
+        }
+
+        function logout(expiredMsg = "") {
+            if (authToken) {
+                fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: "logout", token: authToken }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } }).catch(() => {});
+            }
+            ["gwm_token", "gwm_user", "gwm_is_admin", "gwm_logged_in"].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
+            authToken = ""; loggedInUser = ""; isAdmin = false;
+            document.getElementById('username').value = ""; document.getElementById('password').value = "";
+            document.getElementById('dashboardSection').classList.add('hidden');
+            document.getElementById('loginSection').classList.remove('hidden');
+            const errorMsg = document.getElementById('error-message');
+            if (expiredMsg) { errorMsg.innerHTML = `<i class="fas fa-clock"></i> ${expiredMsg}`; errorMsg.style.display = 'block'; }
+            else { errorMsg.style.display = 'none'; }
+        }
+
+        function showDashboard() {
+            sessionExpiredHandled = false;
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('dashboardSection').classList.remove('hidden');
+            fetchDashboardData();
+        }
+
+        function switchTab(tabId, event) {
+            if (event) event.preventDefault();
+            document.querySelectorAll('.sidebar-menu li').forEach(li => li.classList.remove('active'));
+            const activeLi = document.querySelector(`.sidebar-menu li[data-tab="${tabId}"]`);
+            if (activeLi) activeLi.classList.add('active');
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
+            const activeSec = document.getElementById(`section-${tabId}`);
+            if (activeSec) activeSec.classList.add('active');
+
+            const jobTypeGroup = document.getElementById('jobTypeFilterGroup');
+            if (jobTypeGroup) jobTypeGroup.classList.toggle('hidden', tabId !== 'revenue');
+
+            const titles = {
+                'summary': 'Overall Summary', 'csi': 'CSI Report', 'bp-csi': 'BP CSI Report',
+                'part': 'Part Purchase Report', 'accessory': 'Accessory Purchase Report',
+                'repair': 'Repair Order Report', 'revenue': 'Revenue Report',
+                'retention': 'Retention Rate Report', 'ssos': 'SSOS Report'
+            };
+            document.getElementById('pageTitle').textContent = titles[tabId] || 'Report';
+            if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
+        }
+
+        function resetFilters() {
+            if (isAdmin) document.getElementById('storeFilter').value = "";
+            const yearSelect = document.getElementById('yearFilter');
+            yearSelect.value = yearSelect.options.length > 1 ? yearSelect.options[1].value : "";
+            document.getElementById('quarterFilter').value = "";
+            document.getElementById('jobTypeFilter').value = "";
+            const mSelect = document.getElementById('monthFilter');
+            mSelect.innerHTML = '<option value="">-- All Months --</option>';
+            if (window.availableMonths) window.availableMonths.forEach(m => mSelect.innerHTML += `<option value="${m}">${m}</option>`);
+            mSelect.value = "";
+            updateDashboard();
+        }
+
+        document.getElementById('quarterFilter').addEventListener('change', function() {
+            const q = this.value, mSelect = document.getElementById('monthFilter'), currentMonth = mSelect.value;
+            mSelect.innerHTML = '<option value="">-- All Months --</option>';
+            window.availableMonths.forEach(m => { if (!q || QUARTER_MAP[m] === q) mSelect.innerHTML += `<option value="${m}">${m}</option>`; });
+            mSelect.value = (q && currentMonth && QUARTER_MAP[currentMonth] !== q) ? "" : currentMonth;
+            updateDashboard();
+        });
+        document.getElementById('monthFilter').addEventListener('change', function() { if (this.value) document.getElementById('quarterFilter').value = ""; updateDashboard(); });
+        document.getElementById('yearFilter').addEventListener('change', updateDashboard);
+        document.getElementById('storeFilter').addEventListener('change', updateDashboard);
+        document.getElementById('jobTypeFilter').addEventListener('change', updateDashboard);
+
+        function handleChartClick(e, elements, chart) {
+            if (!elements || elements.length === 0) return;
+            const clickedLabel = chart.data.labels[elements[0].index];
+            const mSelect = document.getElementById('monthFilter');
+            document.getElementById('quarterFilter').value = "";
+            if (window.availableMonths) {
+                mSelect.innerHTML = '<option value="">-- All Months --</option>';
+                window.availableMonths.forEach(m => mSelect.innerHTML += `<option value="${m}">${m}</option>`);
+            }
+            let matched = false;
+            Array.from(mSelect.options).forEach(opt => {
+                let checkVal = Array.isArray(clickedLabel) ? clickedLabel[0] : clickedLabel;
+                if (opt.value === checkVal || opt.value.startsWith(checkVal)) { mSelect.value = opt.value; matched = true; }
+            });
+            if (matched) {
+                updateDashboard();
+                setTimeout(() => {
+                    const activeTab = document.querySelector('.tab-section.active');
+                    const sect = activeTab.querySelector('.raw-data-section, .table-wrapper');
+                    if (sect) window.scrollTo({ top: sect.offsetTop - 50, behavior: 'smooth' });
+                }, 100);
+            }
+        }
+
+        function excelSerialToDate(val) {
+            let num = Number(val);
+            if (!isNaN(num) && num > 20000 && num < 80000) {
+                return new Date(Math.round((num - 25569) * 86400 * 1000));
+            }
+            return null;
+        }
+
+        function formatMonthName(dateString) {
+            if (dateString === null || dateString === undefined || dateString === '') return '';
+            const monthNames = ["","January","February","March","April","May","June","July","August","September","October","November","December"];
+            const shortMap = { jan:"January", feb:"February", mar:"March", apr:"April", may:"May", jun:"June", jul:"July", aug:"August", sep:"September", oct:"October", nov:"November", dec:"December" };
+
+            let exDate = excelSerialToDate(dateString);
+            if (exDate) return monthNames[exDate.getUTCMonth() + 1];
+
+            let numVal = Number(dateString);
+            if (!isNaN(numVal) && numVal >= 1 && numVal <= 12 && String(dateString).trim() !== '') {
+                return monthNames[parseInt(numVal, 10)];
+            }
+
+            const str = String(dateString).trim();
+            let textMatch = str.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i);
+            if (textMatch) return shortMap[textMatch[1].toLowerCase()];
+
+            let isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (isoMatch) return monthNames[parseInt(isoMatch[2], 10)];
+
+            let dObj = new Date(str);
+            if (!isNaN(dObj.getTime())) return monthNames[dObj.getMonth() + 1];
+            return str;
+        }
+
+        function formatReportMonth(dateString) {
+            if (!dateString) return '';
+            const shortMonths = ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+            let exDate = excelSerialToDate(dateString);
+            if (exDate) return `${shortMonths[exDate.getUTCMonth() + 1]}-${String(exDate.getUTCFullYear()).slice(-2)}`;
+            const str = String(dateString).trim();
+            let match = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (match) {
+                let mIdx = parseInt(match[2], 10);
+                return shortMonths[mIdx] ? `${shortMonths[mIdx]}-${match[1].slice(-2)}` : str;
+            }
+            let dObj = new Date(str);
+            if (!isNaN(dObj.getTime())) return `${shortMonths[dObj.getMonth() + 1]}-${String(dObj.getFullYear()).slice(-2)}`;
+            return str;
+        }
+
+        function extractYear(dateString) {
+            if (dateString === null || dateString === undefined || dateString === '') return '';
+            let exDate = excelSerialToDate(dateString);
+            if (exDate) return String(exDate.getUTCFullYear());
+            const match = String(dateString).match(/\b(20[2-9]\d)\b/);
+            return match ? match[1] : '';
+        }
+
+        function extractColumnName(key) {
+            let k = key, match = k.match(/\[(.*?)\]/);
+            if (match) k = match[1];
+            else if (k.includes('.')) k = k.split('.').pop();
+            return k.toLowerCase().replace(/_/g, ' ').trim();
+        }
+
+        function getVal(row, colName) {
+            if (!row || !colName) return '';
+            if (row[colName] !== undefined && row[colName] !== null) return row[colName];
+            let keys = Object.keys(row), term = extractColumnName(colName);
+            let baseQMatch = term.match(/^(q\d+)(?:\s+score)?$/), baseQ = baseQMatch ? baseQMatch[1] : null;
+            let isComment = term.includes('cmt') || term.includes('comment');
+            let baseCmtMatch = term.match(/^(q\d+)\s+(?:cmt|comment)$/), baseQCmt = baseCmtMatch ? baseCmtMatch[1] : null;
+
+            for (let key of keys) {
+                let cleanK = extractColumnName(key);
+                if (cleanK === term) return row[key];
+                if (baseQ && !isComment && (cleanK === baseQ || cleanK === `${baseQ} score`)) return row[key];
+                if (baseQCmt && isComment && (cleanK === `${baseQCmt} cmt` || cleanK === `${baseQCmt} comment`)) return row[key];
+                if ((term === 'other cmt' || term === 'other comment') && (cleanK === 'other cmt' || cleanK === 'other comment')) return row[key];
+            }
+            let fallbackKey = keys.find(k => {
+                let cleanK = extractColumnName(k);
+                if (baseQ && !isComment) return new RegExp(`\\b${baseQ}\\b`).test(cleanK) && !cleanK.includes('cmt') && !cleanK.includes('comment');
+                return cleanK.includes(term);
+            });
+            return (fallbackKey && row[fallbackKey] !== null) ? row[fallbackKey] : '';
+        }
+
+        function findColumnKey(row, keywords) {
+            if (!row) return null;
+            const keys = Object.keys(row);
+            for (let word of keywords) {
+                let lowerWord = extractColumnName(word);
+                let exact = keys.find(k => extractColumnName(k) === lowerWord);
+                if (exact) return exact;
+                let partial = keys.find(k => {
+                    let cleanK = extractColumnName(k);
+                    if (lowerWord.match(/^q\d$/)) return cleanK === lowerWord || cleanK === `${lowerWord} score`;
+                    return cleanK.includes(lowerWord);
+                });
+                if (partial) return partial;
+            }
+            return null;
+        }
+
+        function showErr(id, msg) {
+            const el = document.getElementById(id);
+            if (el) { el.innerHTML = `<i class='fas fa-exclamation-triangle'></i> ${msg}`; el.style.display = 'block'; }
+        }
+
+        async function fetchFromGAS(type, errElementId = null, errMsg = '') {
+            try {
+                const res = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: "getData", token: authToken, type: type }),
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+                });
+                const json = await res.json();
+                if (json.status === "unauthorized") {
+                    if (!sessionExpiredHandled) { sessionExpiredHandled = true; hideLoading(); logout("เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่"); }
+                    return [];
+                }
+                if (json.status === "success" && Array.isArray(json.data)) return json.data;
+                if (errElementId) showErr(errElementId, `${errMsg} (${json.message || 'Unknown error'})`);
+                return [];
+            } catch (e) {
+                console.error(`Error fetching ${type}:`, e);
+                if (errElementId) showErr(errElementId, `${errMsg} (${e.message || 'Network error'})`);
+                return [];
+            }
+        }
+
+        async function fetchRevenueData() {
+            const rows = await fetchFromGAS('revenue', 'revenueErrorMsg', 'ดึงข้อมูล Revenue ไม่สำเร็จ');
+            if (!rows || rows.length === 0) return [];
+            const monthColName = 'LocalDateTable_f4f7a720-66a5-4ed5-b02a-903525bbc4ff[Month]';
+            const yearColName = 'LocalDateTable_f4f7a720-66a5-4ed5-b02a-903525bbc4ff[Year]';
+            return rows.filter(r => {
+                const isTotal = r['[IsGrandTotalRowTotal]'] ?? r['IsGrandTotalRowTotal'];
+                return isTotal !== true && String(isTotal).toLowerCase() !== 'true';
+            }).map(r => {
+                const mVal = r[monthColName] || getVal(r, 'Month') || '';
+                const yVal = r[yearColName] || getVal(r, 'Year') || '';
+                const mNo = MONTH_ORDER_MAP[formatMonthName(mVal)] || parseInt(getVal(r, 'MonthNo')) || 0;
+                const mStr = mNo > 0 ? String(mNo).padStart(2, '0') : '01';
+                return { ...r, _combinedDate: (yVal && mNo > 0) ? `${yVal}-${mStr}-01` : '', _revMonth: formatMonthName(mVal), _revYear: String(yVal).trim() };
+            });
+        }
+
+        function fetchDashboardData() {
+            showLoading();
+            Promise.all([
+                fetchFromGAS('summary').then(d => rawSummaryData = d),
+                fetchFromGAS('raw').then(d => rawCsiTableData = d),
+                fetchFromGAS('part', 'partErrorMsg', 'ดึงข้อมูล Part ไม่สำเร็จ').then(d => rawPartData = d),
+                fetchFromGAS('acc', 'accErrorMsg', 'ดึงข้อมูล Acc ไม่สำเร็จ').then(d => rawAccData = d),
+                fetchFromGAS('bp_csi', 'bpCsiErrorMsg', 'ดึงข้อมูล BP CSI ไม่สำเร็จ').then(d => rawBpCsiData = d),
+                fetchFromGAS('bp_raw').then(d => rawBpRawData = d),
+                fetchFromGAS('repair', 'roErrorMsg', 'ดึงข้อมูล Repair Order ไม่สำเร็จ').then(d => rawRepairData = d),
+                fetchFromGAS('retention', 'retentionErrorMsg', 'ดึงข้อมูล Retention ไม่สำเร็จ').then(d => rawRetentionData = d),
+                fetchRevenueData().then(d => rawRevenueData = d),
+                fetchFromGAS('ssos', 'ssosErrorMsg', 'ดึงข้อมูล SSOS ไม่สำเร็จ').then(d => rawSsosData = d)
+            ]).then(() => {
+                if (sessionExpiredHandled) return;
+                hideLoading();
+                if (rawSummaryData.length > 0 || rawRevenueData.length > 0 || rawSsosData.length > 0) initDashboard();
+                else document.getElementById('displayStoreName').textContent = "ไม่พบข้อมูลสำหรับสาขานี้";
+            });
+        }
+
+        function initDashboard() {
+            let monthSet = new Set(), storeSet = new Set(), yearSet = new Set();
+            if (rawSummaryData.length > 0) {
+                let row = rawSummaryData[0];
+                COL_STORE = findColumnKey(row, ['Store Name', 'PS_Store', 'Store', 'สาขา']) || COL_STORE;
+                COL_MONTH = findColumnKey(row, ['Date']) || COL_MONTH;
+                COL_CSI = findColumnKey(row, ['TTL_CSI_Score', 'TTL CSI Score', 'CSI']) || COL_CSI;
+                COL_NPS = findColumnKey(row, ['Q9_score', 'Q9 score', 'NPS']) || COL_NPS;
+            }
+            rawSummaryData.forEach(r => {
+                if (r[COL_STORE]) storeSet.add(r[COL_STORE]);
+                let m = formatMonthName(r[COL_MONTH]); if (m) monthSet.add(m);
+                let y = extractYear(r[COL_MONTH]); if (y) yearSet.add(y);
+            });
+            if (rawRevenueData.length > 0) {
+                let revStoreCol = findColumnKey(rawRevenueData[0], ['Statement[Store]', 'Working_hour[Store_Name]', 'Store_Name', 'Store Name', 'Store']);
+                rawRevenueData.forEach(r => {
+                    if (revStoreCol && r[revStoreCol]) storeSet.add(r[revStoreCol]);
+                    if (r._revMonth) monthSet.add(r._revMonth);
+                    if (r._revYear && r._revYear.length === 4) yearSet.add(r._revYear);
+                });
+            }
+            if (rawSsosData.length > 0) {
+                rawSsosData.forEach(r => {
+                    const isTotal = r['[IsGrandTotalRowTotal]'] ?? r['IsGrandTotalRowTotal'];
+                    if (isTotal === true || String(isTotal).toLowerCase() === 'true') return;
+
+                    let pVal = r['SSOS[Partner]'] || r['Partner'];
+                    let dVal = r['Date[Date]'] || r['Month'];
+                    if (pVal) storeSet.add(pVal);
+                    if (dVal) {
+                        let m = formatMonthName(dVal); if (m) monthSet.add(m);
+                        let y = extractYear(dVal); if (y) yearSet.add(y);
+                    }
+                });
+            }
+            if (yearSet.size === 0) yearSet.add(new Date().getFullYear().toString());
+
+            const storeDropdown = document.getElementById('storeFilter');
+            const monthDropdown = document.getElementById('monthFilter');
+            const yearDropdown = document.getElementById('yearFilter');
+
+            storeDropdown.innerHTML = `<option value="">-- All Partners --</option>`;
+            Array.from(storeSet).sort().forEach(opt => storeDropdown.innerHTML += `<option value="${opt}">${opt}</option>`);
+
+            window.availableMonths = Array.from(monthSet).sort((a,b) => (MONTH_ORDER_MAP[a]||99) - (MONTH_ORDER_MAP[b]||99));
+            monthDropdown.innerHTML = `<option value="">-- All Months --</option>`;
+            window.availableMonths.forEach(opt => monthDropdown.innerHTML += `<option value="${opt}">${opt}</option>`);
+
+            yearDropdown.innerHTML = `<option value="">-- All Years --</option>`;
+            let sortedYears = Array.from(yearSet).sort((a,b)=>b-a);
+            sortedYears.forEach(opt => yearDropdown.innerHTML += `<option value="${opt}">${opt}</option>`);
+            yearDropdown.value = sortedYears[0];
+
+            if (!isAdmin) { storeDropdown.value = loggedInUser; storeDropdown.disabled = true; }
+            else { storeDropdown.disabled = false; }
+
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            const selStore = document.getElementById('storeFilter').value;
+            const selMonth = document.getElementById('monthFilter').value;
+            const selQuarter = document.getElementById('quarterFilter').value;
+            const selYear = document.getElementById('yearFilter').value;
+            const selJobType = document.getElementById('jobTypeFilter').value;
+
+            document.getElementById('displayStoreName').textContent = selStore || (isAdmin ? "All Partners Overview" : loggedInUser);
+
+            const applyGlobalFilters = (data, storeKey, monthKey, timeKey, ignoreStore = false, ignoreTime = false) => {
+                if (!data || data.length === 0) return [];
+                let d = data;
+                if (!ignoreStore && selStore && storeKey) {
+                    const norm = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                    const target = norm(selStore);
+                    d = d.filter(r => r[storeKey] != null && norm(r[storeKey]) === target);
+                }
+                if (!ignoreTime && selYear) {
+                    let yCol = findColumnKey(d[0]||{}, ['Date', '[Year]', 'Year', 'ปี']);
+                    d = d.filter(r => {
+                        let y1 = timeKey && r[timeKey] ? extractYear(r[timeKey]) : '';
+                        let y2 = yCol && r[yCol] ? extractYear(r[yCol]) : '';
+                        let y3 = yCol && r[yCol] ? String(r[yCol]) : '';
+                        let y4 = monthKey && r[monthKey] ? extractYear(r[monthKey]) : '';
+                        let extractedYear = y1 || y2 || (y3.length === 4 ? y3 : '') || y4;
+                        if (!extractedYear) return true;
+                        return extractedYear === selYear || y3 === selYear;
+                    });
+                }
+                if (!ignoreTime && selMonth && monthKey) {
+                    d = d.filter(r => {
+                        let m = formatMonthName(r[monthKey]);
+                        return m === selMonth || r[monthKey] === selMonth;
+                    });
+                }
+                if (!ignoreTime && selQuarter && monthKey) {
+                    d = d.filter(r => {
+                        let m = formatMonthName(r[monthKey]);
+                        return QUARTER_MAP[m] === selQuarter || QUARTER_MAP[r[monthKey]] === selQuarter;
+                    });
+                }
+                return d;
+            };
+
+            // 1. Summary & CSI
+            let globalSumData = applyGlobalFilters(rawSummaryData, COL_STORE, COL_MONTH, null, true, false);
+            let localSumData = applyGlobalFilters(rawSummaryData, COL_STORE, COL_MONTH, null, false, false);
+            let avgCSI = calculateAvg(localSumData, COL_CSI), avgNPS = calculateAvg(localSumData, COL_NPS);
+            document.getElementById('kpiSumCSI').textContent = isNaN(avgCSI) ? '-' : (avgCSI * 100).toFixed(1) + '%';
+            document.getElementById('kpiSumNPS').textContent = isNaN(avgNPS) ? '-' : (avgNPS * 100).toFixed(1) + '%';
+            document.getElementById('kpiCSI').textContent = document.getElementById('kpiSumCSI').textContent;
+            document.getElementById('kpiNPS').textContent = document.getElementById('kpiSumNPS').textContent;
+            drawChart(localSumData, 'csiChart', csiChartInstance, inst => csiChartInstance = inst, '#900C3F', '#1A1A1A');
+            renderRankingAndDetails(globalSumData, localSumData, 'tableTop', 'tableBottom', 'tableDetail', COL_STORE, COL_MONTH, COL_CSI, COL_NPS, COL_Q);
+
+            let rawTimeKey = findColumnKey(rawCsiTableData[0]||{}, ['Date[Date]', 'Arrival Time', 'Delivery Time', 'Date', 'Time']);
+            let rawCsiStoreKey = findColumnKey(rawCsiTableData[0]||{}, ['Store Name', 'Store_Name', 'Store', 'สาขา', 'Partner']) || 'Store Name';
+            let rawCsi = applyGlobalFilters(rawCsiTableData, rawCsiStoreKey, rawTimeKey, rawTimeKey, false, false);
+            currentFilteredRawData = rawCsi;
+            document.getElementById('kpiSample').textContent = rawCsi.length.toLocaleString();
+            renderDataTables('rawDataTable', rawCsi, ['Report Month','Arrival Time','Delivery Time','Store Name','Repair Order','Repair Item Name','Q1','Q1 Cmt','Q2','Q2 Cmt','Q3','Q3 Cmt','Q4','Q4 Cmt','Q5','Q5 Cmt','Q6','Q6 Cmt','Q7','Q7 Cmt','Q8','Q8 Cmt','Q9','Q9 Cmt','Other Cmt']);
+
+            // 2. Part Purchase
+            let pStoreKey = findColumnKey(rawPartData[0]||{}, ['store','สาขา','partner']);
+            let pMonthKey = findColumnKey(rawPartData[0]||{}, ['month','เดือน']);
+            let pPurchKey = findColumnKey(rawPartData[0]||{}, ['purchase','actual','amount','ยอด','ส่วน','SumAmount','sale','part']);
+            let partData = applyGlobalFilters(rawPartData, pStoreKey, pMonthKey, null, false, false);
+            let partSum = partData.reduce((s, r) => (pMonthKey && !r[pMonthKey]) ? s : s + (parseFloat(r[pPurchKey]) || 0), 0);
+            document.getElementById('kpiSumPart').textContent = (partSum/1000000).toFixed(2) + 'M';
+            drawPartChart(partData);
+
+            // 3. Acc Purchase
+            let aStoreKey = findColumnKey(rawAccData[0]||{}, ['store','สาขา','partner']);
+            let aMonthKey = findColumnKey(rawAccData[0]||{}, ['month','เดือน']);
+            let aPurchKey = findColumnKey(rawAccData[0]||{}, ['purchase','actual','amount','ยอด','ส่วน','SumAmount','sale','part']);
+            let accData = applyGlobalFilters(rawAccData, aStoreKey, aMonthKey, null, false, false);
+            let accSum = accData.reduce((s, r) => (aMonthKey && !r[aMonthKey]) ? s : s + (parseFloat(r[aPurchKey]) || 0), 0);
+            document.getElementById('kpiSumAcc').textContent = (accSum/1000000).toFixed(2) + 'M';
+            document.getElementById('kpiAccPurchase').textContent = (accSum/1000000).toFixed(2) + 'M';
+            drawAccChart(accData);
+
+            // 4. BP CSI
+            let bpStoreKey = findColumnKey(rawBpCsiData[0]||{}, ['store', 'PS_Store', 'Store Name']);
+            let bpMonthKey = findColumnKey(rawBpCsiData[0]||{}, ['month', 'Date[Date]', 'Date']);
+            let globalBpData = applyGlobalFilters(rawBpCsiData, bpStoreKey, bpMonthKey, bpMonthKey, true, false);
+            let localBpData = applyGlobalFilters(rawBpCsiData, bpStoreKey, bpMonthKey, bpMonthKey, false, false);
+            let bpScoreCol = findColumnKey(localBpData[0]||{}, ['TTL_BP_CSI_Score', 'BP_CSI_Score', 'CSI_Score', 'CSI']);
+            let bpNpsCol = findColumnKey(localBpData[0]||{}, ['Q10_BP_score', 'Q10_score', 'Q10', 'NPS', '[Q10]']);
+            let avgBpCsi = calculateAvg(localBpData, bpScoreCol), avgBpNps = calculateAvg(localBpData, bpNpsCol);
+            document.getElementById('kpiSumBpCSI').textContent = isNaN(avgBpCsi) ? '-' : (avgBpCsi * 100).toFixed(1) + '%';
+            document.getElementById('kpiSumBpNPS').textContent = isNaN(avgBpNps) ? '-' : (avgBpNps * 100).toFixed(1) + '%';
+            document.getElementById('kpiBpCSI').textContent = document.getElementById('kpiSumBpCSI').textContent;
+            document.getElementById('kpiBpNPS').textContent = document.getElementById('kpiSumBpNPS').textContent;
+            drawChart(localBpData, 'bpCsiChart', bpCsiChartInstance, inst => bpCsiChartInstance = inst, '#900C3F', '#1A1A1A', true);
+            renderRankingAndDetails(globalBpData, localBpData, 'tableBpTop', 'tableBpBottom', 'tableBpDetail', bpStoreKey, 'Date[Date]', '[TTL_BP_CSI_Score]', '[Q10_BP_score]', ['[Q1_BP_score]','[Q2_BP_score]','[Q3_BP_score]','[Q4_BP_score]','[Q5_BP_score]','[Q6_BP_score]','[Q7_BP_score]','[Q8_BP_score]','[Q9_BP_score]']);
+
+            let bpRawTimeKey = findColumnKey(rawBpRawData[0]||{}, ['Date[Date]', 'Arrival Time', 'Delivery Time', 'Date', 'Time']);
+            let bpRawStoreKey = findColumnKey(rawBpRawData[0]||{}, ['Store Name', 'Store_Name', 'Store', 'สาขา', 'Partner']) || 'Store Name';
+            let rawBp = applyGlobalFilters(rawBpRawData, bpRawStoreKey, bpRawTimeKey, bpRawTimeKey, false, false);
+            currentFilteredBpRawData = rawBp;
+            document.getElementById('kpiBpSample').textContent = rawBp.length.toLocaleString();
+            renderDataTables('rawBpDataTable', rawBp, ['Report Month','Arrival Time','Delivery Time','Store Name','Repair Order','Repair Item Name','Q1','Q1 Cmt','Q2','Q2 Cmt','Q3','Q3 Cmt','Q4','Q4 Cmt','Q5','Q5 Cmt','Q6','Q6 Cmt','Q7','Q7 Cmt','Q8','Q8 Cmt','Q9','Q9 Cmt','Q10','Q10 Cmt','Other Cmt']);
+
+            // 5. Repair Order
+            let roStoreKey = findColumnKey(rawRepairData[0]||{}, ['Store_Name', 'Store Name']);
+            let roTimeKey = findColumnKey(rawRepairData[0]||{}, ['Date', 'Date[Date]']);
+            renderRepairOrder(applyGlobalFilters(rawRepairData, roStoreKey, roTimeKey, roTimeKey, false, false));
+
+            // 6. Retention Rate
+            let retStoreKey = findColumnKey(rawRetentionData[0]||{}, ['Retention_lv_3[Last PM Store]', 'Last PM Store', 'store', 'สาขา', 'partner', 'Store Name', 'PS_Store']);
+            let retMonthKey = findColumnKey(rawRetentionData[0]||{}, ['month', 'เดือน', 'Date', 'Date[Date]']);
+            let retTimeKey = findColumnKey(rawRetentionData[0]||{}, ['Date', 'Date[Date]', 'Time', 'Retention_lv_3[Next PM]', 'Next PM']);
+            let retentionNoTime = applyGlobalFilters(rawRetentionData, retStoreKey, retMonthKey, retTimeKey, false, true);
+            let filteredRet = applyGlobalFilters(rawRetentionData, retStoreKey, retMonthKey, retTimeKey, false, false);
+            let lv3Col = findColumnKey(retentionNoTime[0]||{}, ['Retention_lv_3[Retention LV3]', 'Retention LV3', 'Retention']) || 'Retention_lv_3[Retention LV3]';
+            let retTotal = 0, retYes = 0;
+            retentionNoTime.forEach(r => { if (r[lv3Col]) { retTotal++; if (String(r[lv3Col]).trim().toLowerCase() === 'yes') retYes++; } });
+            document.getElementById('kpiSumRetention').textContent = retTotal > 0 ? ((retYes / retTotal) * 100).toFixed(1) + '%' : '-';
+            renderRetentionChart(retentionNoTime);
+            let rawTableRet = filteredRet.filter(r => r[lv3Col] && String(r[lv3Col]).trim().toLowerCase() === 'no');
+            currentFilteredRetData = rawTableRet;
+            renderDataTables('rawRetDataTable', rawTableRet, ['Retention_lv_3[Last PM Store]', 'Retention_lv_3[VIN]', 'Retention_lv_3[Retention LV3]', 'Retention_lv_3[Next PM]']);
+
+            // 7. Revenue
+            let revStoreKey = findColumnKey(rawRevenueData[0]||{}, ['Statement[Store]', 'Working_hour[Store_Name]', 'Store_Name', 'Store Name', 'Store']);
+            let revDataAll = applyGlobalFilters(rawRevenueData, revStoreKey, '_revMonth', '_combinedDate', false, false);
+            let sumRevRO = 0, sumRevTTL = 0;
+            if (revDataAll.length > 0) {
+                const colRO = findColumnKey(revDataAll[0], ['[DistinctCountRepair_Order]', 'DistinctCountRepair_Order']);
+                const colJobPerRo = findColumnKey(revDataAll[0], ['[Job_revenue_per_RO]', 'Job_revenue_per_RO']);
+                revDataAll.forEach(r => {
+                    const ro = parseFloat(colRO ? r[colRO] : getVal(r, 'DistinctCountRepair_Order')) || 0;
+                    const jobPerRo = parseFloat(colJobPerRo ? r[colJobPerRo] : getVal(r, 'Job_revenue_per_RO')) || 0;
+                    sumRevRO += ro; sumRevTTL += (jobPerRo * ro);
+                });
+            }
+            document.getElementById('kpiSumRevPerRO').textContent = sumRevRO > 0 ? (sumRevTTL / sumRevRO).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '-';
+            let revData = revDataAll;
+            if (selJobType && revData.length > 0) {
+                let revJobKey = findColumnKey(revData[0], ['Repair_type[Job type]', 'Job type', 'Repair_type']);
+                if (revJobKey) revData = revData.filter(r => String(r[revJobKey] || '').toUpperCase().includes(selJobType));
+            }
+            renderRevenue(revData);
+
+            // 8. SSOS Result (ใช้คอลัมน์จาก Power BI โดยตรง + ตัดแถว Grand Total)
+            let ssosClean = rawSsosData.filter(r => {
+                const isTotal = r['[IsGrandTotalRowTotal]'] ?? r['IsGrandTotalRowTotal'];
+                return isTotal !== true && String(isTotal).toLowerCase() !== 'true';
+            });
+
+            let ssosStoreKey = 'SSOS[Partner]';
+            let ssosMonthKey = 'Date[Date]';
+
+            let ssosData = applyGlobalFilters(ssosClean, ssosStoreKey, ssosMonthKey, ssosMonthKey, true, false);
+            if (selStore) {
+                const norm = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                const targetStore = norm(selStore);
+                ssosData = ssosData.filter(r => norm(r[ssosStoreKey] || r['Partner']) === targetStore);
+            }
+            renderSsos(ssosData, selMonth, selQuarter, selYear);
+        }
+
+        // ================= SSOS Render =================
+        function parseSsosPercent(val) {
+            if (val === null || val === undefined || val === '') return NaN;
+            let str = String(val).replace('%', '').trim();
+            if (!str || isNaN(Number(str))) return NaN;
+            let num = parseFloat(str);
+            return (Math.abs(num) <= 1.5 && !String(val).includes('%')) ? num * 100 : num;
+        }
+
+        function setSsosCard(valId, statusId, avgVal, targetVal) {
+            const valEl = document.getElementById(valId), stEl = statusId ? document.getElementById(statusId) : null;
+            if (isNaN(avgVal)) {
+                valEl.textContent = '-';
+                if (stEl) { stEl.textContent = 'TBC'; stEl.className = 'ssos-status'; }
+                return;
+            }
+            valEl.textContent = avgVal.toFixed(1) + '%';
+            if (stEl && targetVal !== null) {
+                stEl.textContent = avgVal >= targetVal ? 'PASS' : 'FAIL';
+                stEl.className = 'ssos-status ' + (avgVal >= targetVal ? 'pass' : 'fail');
+            }
+        }
+
+        function renderSsos(data, selMonth, selQuarter, selYear) {
+            let periodText = selMonth ? selMonth : (selQuarter ? selQuarter : 'All Months');
+            if (selYear) periodText += ' ' + selYear;
+            document.getElementById('ssosPeriodLabel').textContent = periodText;
+
+            const tb = document.querySelector('#tableSsosDetail tbody');
+            tb.innerHTML = '';
+
+            if (!data || data.length === 0) {
+                setSsosCard('kpiSsosTotal', 'statusSsosTotal', NaN, 80);
+                setSsosCard('kpiSsosManpower', 'statusSsosManpower', NaN, 100);
+                setSsosCard('kpiSsosTools', 'statusSsosTools', NaN, 100);
+                document.getElementById('kpiSsosMobile').textContent = 'TBC';
+                document.getElementById('kpiSumSsos').textContent = '-';
+                tb.innerHTML = '<tr><td colspan="14" style="text-align:center;">ไม่มีข้อมูล SSOS</td></tr>';
+                return;
+            }
+
+            const MONTH_IDX = { "January":0,"February":1,"March":2,"April":3,"May":4,"June":5,"July":6,"August":7,"September":8,"October":9,"November":10,"December":11 };
+
+            let topicMap = {}, kpiBuckets = { total: [], manpower: [], tools: [], mobileNum: [], mobileText: [] };
+
+            data.forEach(r => {
+                const topic = String(r['SSOS[Topic]'] || r['Topic'] || '').trim();
+                if (!topic) return;
+
+                const rawScore = (r['[AverageScore]'] !== undefined) ? r['[AverageScore]'] : r['Column1'];
+                const score = parseSsosPercent(rawScore);
+                const rawText = (rawScore !== null && rawScore !== undefined) ? String(rawScore).trim() : '';
+                const textScore = /^#(N\/A|DIV\/0!|VALUE!|REF!|NAME\?)$/i.test(rawText) ? '' : rawText;
+
+                const dateVal = r['Date[Date]'] || r['Month'];
+                const mIdx = MONTH_IDX[formatMonthName(dateVal)];
+
+                const rawNo = (r['SSOS[No.]'] !== undefined) ? r['SSOS[No.]'] : r['No.'];
+                const noVal = (rawNo !== null && rawNo !== undefined && rawNo !== '') ? String(rawNo).trim() : '';
+
+                if (!topicMap[topic]) {
+                    topicMap[topic] = { no: noVal, topic: topic, months: Array.from({ length: 12 }, () => ({ sum: 0, count: 0, text: '' })) };
+                }
+
+                if (mIdx !== undefined) {
+                    if (!isNaN(score)) {
+                        topicMap[topic].months[mIdx].sum += score;
+                        topicMap[topic].months[mIdx].count += 1;
+                    } else if (textScore) {
+                        topicMap[topic].months[mIdx].text = textScore;
+                    }
+                }
+
+                const tLow = topic.toLowerCase();
+                if (!isNaN(score)) {
+                    if (tLow.includes('สรุปผลคะแนนมาตรฐาน ssos')) kpiBuckets.total.push(score);
+                    else if (tLow.includes('โครงสร้างองค์กรมาตรฐาน') || tLow.includes('service organization')) kpiBuckets.manpower.push(score);
+                    else if (tLow.includes('การจัดการเครื่องมือ') || tLow.includes('tools and equipment')) kpiBuckets.tools.push(score);
+                    else if (tLow.includes('mobile service and courtesy')) kpiBuckets.mobileNum.push(score);
+                } else if (textScore && tLow.includes('mobile service and courtesy')) {
+                    kpiBuckets.mobileText.push(textScore);
+                }
+            });
+
+            const avgArr = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : NaN;
+            const totalAvg = avgArr(kpiBuckets.total);
+
+            setSsosCard('kpiSsosTotal', 'statusSsosTotal', totalAvg, 80);
+            setSsosCard('kpiSsosManpower', 'statusSsosManpower', avgArr(kpiBuckets.manpower), 100);
+            setSsosCard('kpiSsosTools', 'statusSsosTools', avgArr(kpiBuckets.tools), 100);
+            document.getElementById('kpiSumSsos').textContent = isNaN(totalAvg) ? '-' : totalAvg.toFixed(1) + '%';
+
+            const mobileEl = document.getElementById('kpiSsosMobile');
+            if (kpiBuckets.mobileText.length > 0) {
+                mobileEl.textContent = kpiBuckets.mobileText[kpiBuckets.mobileText.length - 1];
+            } else {
+                const mobileAvg = avgArr(kpiBuckets.mobileNum);
+                mobileEl.textContent = isNaN(mobileAvg) ? 'TBC' : mobileAvg.toFixed(1) + '%';
+            }
+
+            let rows = Object.values(topicMap).sort((a, b) => {
+                let na = parseFloat(a.no), nb = parseFloat(b.no);
+                return (!isNaN(na) && !isNaN(nb)) ? na - nb : 0;
+            });
+
+            rows.forEach((item, idx) => {
+                const isSum = item.topic.toLowerCase().includes('สรุปผลคะแนนมาตรฐาน ssos');
+                let tr = `<tr class="${isSum ? 'ssos-row-summary' : ''}"><td style="text-align:center;">${item.no || (idx + 1)}</td><td style="text-align:left;">${item.topic}</td>`;
+                for (let i = 0; i < 12; i++) {
+                    const cell = item.months[i];
+                    if (cell.count > 0) tr += `<td>${(cell.sum / cell.count).toFixed(1)}%</td>`;
+                    else if (cell.text) tr += `<td>${cell.text}</td>`;
+                    else tr += `<td>-</td>`;
+                }
+                tb.innerHTML += tr + '</tr>';
+            });
+        }
+
+        // ================= Revenue Render =================
+        function renderRevenue(data) {
+            let totalRO = 0, totalTTL = 0, totalPart = 0, totalLabor = 0, totalOther = 0, monthlyAgg = {};
+            if (data && data.length > 0) {
+                const colRO = findColumnKey(data[0], ['[DistinctCountRepair_Order]', 'DistinctCountRepair_Order']);
+                const colJob = findColumnKey(data[0], ['[Job_revenue_per_RO]', 'Job_revenue_per_RO']);
+                const colPart = findColumnKey(data[0], ['[Part_revenue_per_RO]', 'Part_revenue_per_RO']);
+                const colLabor = findColumnKey(data[0], ['[Labor_revenue_per_RO]', 'Labor_revenue_per_RO']);
+                const colOther = findColumnKey(data[0], ['[Other_revenue_per_RO]', 'Other_revenue_per_RO']);
+                data.forEach(r => {
+                    const ro = parseFloat(colRO ? r[colRO] : getVal(r, 'DistinctCountRepair_Order')) || 0;
+                    const ttlRev = (parseFloat(colJob ? r[colJob] : getVal(r, 'Job_revenue_per_RO')) || 0) * ro;
+                    const partRev = (parseFloat(colPart ? r[colPart] : getVal(r, 'Part_revenue_per_RO')) || 0) * ro;
+                    const laborRev = (parseFloat(colLabor ? r[colLabor] : getVal(r, 'Labor_revenue_per_RO')) || 0) * ro;
+                    const otherRev = (parseFloat(colOther ? r[colOther] : getVal(r, 'Other_revenue_per_RO')) || 0) * ro;
+                    totalRO += ro; totalTTL += ttlRev; totalPart += partRev; totalLabor += laborRev; totalOther += otherRev;
+                    const m = r._revMonth;
+                    if (m) {
+                        if (!monthlyAgg[m]) monthlyAgg[m] = { ro: 0, ttl: 0, part: 0, labor: 0, other: 0, order: MONTH_ORDER_MAP[m] || 99 };
+                        monthlyAgg[m].ro += ro; monthlyAgg[m].ttl += ttlRev; monthlyAgg[m].part += partRev; monthlyAgg[m].labor += laborRev; monthlyAgg[m].other += otherRev;
+                    }
+                });
+            }
+            const fmtM = v => (v / 1000000).toFixed(2) + 'M';
+            const fmtPerRo = v => v.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+            document.getElementById('kpiRevRO').textContent = totalRO > 0 ? Math.round(totalRO).toLocaleString() : '-';
+            document.getElementById('kpiRevTTL').textContent = totalRO > 0 ? fmtM(totalTTL) : '-';
+            document.getElementById('kpiRevPart').textContent = totalRO > 0 ? fmtM(totalPart) : '-';
+            document.getElementById('kpiRevLabor').textContent = totalRO > 0 ? fmtM(totalLabor) : '-';
+            document.getElementById('kpiRevOther').textContent = totalRO > 0 ? fmtM(totalOther) : '-';
+            document.getElementById('kpiRevPerRoTTL').textContent = totalRO > 0 ? fmtPerRo(totalTTL / totalRO) : '-';
+            document.getElementById('kpiRevPerRoPart').textContent = totalRO > 0 ? fmtPerRo(totalPart / totalRO) : '-';
+            document.getElementById('kpiRevPerRoLabor').textContent = totalRO > 0 ? fmtPerRo(totalLabor / totalRO) : '-';
+            document.getElementById('kpiRevPerRoOther').textContent = totalRO > 0 ? fmtPerRo(totalOther / totalRO) : '-';
+
+            const sortedMonths = Object.keys(monthlyAgg).sort((a, b) => monthlyAgg[a].order - monthlyAgg[b].order);
+
+            if (revMonthlyChartInstance) revMonthlyChartInstance.destroy();
+            revMonthlyChartInstance = new Chart(document.getElementById('revMonthlyChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: sortedMonths,
+                    datasets: [
+                        { type: 'line', label: 'TTL revenue', data: sortedMonths.map(m => monthlyAgg[m].ttl / 1e6), borderColor: '#1A1A1A', backgroundColor: '#1A1A1A', borderWidth: 2.5, pointRadius: 4, tension: 0.1, order: 0, datalabels: { align: 'top', anchor: 'end', offset: 4, color: '#1A1A1A', font: { weight: 'bold', size: 11 }, formatter: v => v > 0 ? v.toFixed(2) + 'M' : '' } },
+                        { type: 'bar', label: 'Part revenue', data: sortedMonths.map(m => monthlyAgg[m].part / 1e6), backgroundColor: '#118DFF', borderRadius: 2, order: 1, datalabels: { align: 'end', anchor: 'end', color: '#118DFF', font: { weight: 'bold', size: 10 }, formatter: v => v > 0 ? v.toFixed(2) + 'M' : '' } },
+                        { type: 'bar', label: 'Labor revenue', data: sortedMonths.map(m => monthlyAgg[m].labor / 1e6), backgroundColor: '#12239E', borderRadius: 2, order: 2, datalabels: { align: 'end', anchor: 'end', color: '#12239E', font: { weight: 'bold', size: 10 }, formatter: v => v > 0 ? v.toFixed(2) + 'M' : '' } },
+                        { type: 'bar', label: 'Other item revenue', data: sortedMonths.map(m => monthlyAgg[m].other / 1e6), backgroundColor: '#E66C37', borderRadius: 2, order: 3, datalabels: { align: 'end', anchor: 'end', color: '#E66C37', font: { weight: 'bold', size: 10 }, formatter: v => v > 0 ? v.toFixed(2) + 'M' : '' } }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, onClick: function(e, el) { handleChartClick(e, el, this); }, plugins: { legend: { position: 'top', align: 'start', labels: { usePointStyle: true, boxWidth: 8 } } }, scales: { y: { beginAtZero: true, grace: '15%', ticks: { callback: v => v + 'M' } } } }
+            });
+
+            if (revPieChartInstance) revPieChartInstance.destroy();
+            revPieChartInstance = new Chart(document.getElementById('revPieChart').getContext('2d'), {
+                type: 'pie',
+                data: { labels: ['Parts', 'Labor', 'Other'], datasets: [{ data: [totalPart / 1e6, totalLabor / 1e6, totalOther / 1e6], backgroundColor: ['#118DFF', '#12239E', '#E66C37'], borderWidth: 1 }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { usePointStyle: true, boxWidth: 10 } },
+                        datalabels: {
+                            color: '#fff', font: { weight: 'bold', size: 12 }, textAlign: 'center',
+                            formatter: (v, ctx) => { const s = ctx.chart.data.datasets[0].data.reduce((a,b)=>a+b,0); if (!s || v <= 0) return ''; const p = ((v/s)*100).toFixed(2); return parseFloat(p) < 3 ? '' : `${v.toFixed(2)}M\n(${p}%)`; }
+                        }
+                    }
+                }
+            });
+
+            if (revPerRoChartInstance) revPerRoChartInstance.destroy();
+            revPerRoChartInstance = new Chart(document.getElementById('revPerRoChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: sortedMonths,
+                    datasets: [
+                        { type: 'line', label: 'TTL revenue per RO', data: sortedMonths.map(m => monthlyAgg[m].ro > 0 ? monthlyAgg[m].ttl / monthlyAgg[m].ro : 0), borderColor: '#1A1A1A', backgroundColor: '#1A1A1A', borderWidth: 2.5, pointRadius: 4, tension: 0.1, order: 0, datalabels: { align: 'top', anchor: 'end', offset: 4, color: '#1A1A1A', font: { weight: 'bold', size: 10 }, formatter: v => v > 0 ? v.toFixed(1) : '' } },
+                        { type: 'bar', label: 'Part revenue per RO', data: sortedMonths.map(m => monthlyAgg[m].ro > 0 ? monthlyAgg[m].part / monthlyAgg[m].ro : 0), backgroundColor: '#118DFF', borderRadius: 2, order: 1, datalabels: { align: 'end', anchor: 'end', color: '#118DFF', font: { weight: 'bold', size: 10 }, formatter: v => v > 0 ? v.toFixed(1) : '' } },
+                        { type: 'bar', label: 'Labor revenue per RO', data: sortedMonths.map(m => monthlyAgg[m].ro > 0 ? monthlyAgg[m].labor / monthlyAgg[m].ro : 0), backgroundColor: '#12239E', borderRadius: 2, order: 2, datalabels: { align: 'end', anchor: 'end', color: '#12239E', font: { weight: 'bold', size: 10 }, formatter: v => v > 0 ? v.toFixed(1) : '' } },
+                        { type: 'bar', label: 'Other revenue per RO', data: sortedMonths.map(m => monthlyAgg[m].ro > 0 ? monthlyAgg[m].other / monthlyAgg[m].ro : 0), backgroundColor: '#E66C37', borderRadius: 2, order: 3, datalabels: { align: 'end', anchor: 'end', color: '#E66C37', font: { weight: 'bold', size: 10 }, formatter: v => v > 0 ? v.toFixed(1) : '' } }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, onClick: function(e, el) { handleChartClick(e, el, this); }, plugins: { legend: { position: 'top', align: 'start', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } } }, scales: { y: { beginAtZero: true, grace: '15%', ticks: { callback: v => v >= 1000 ? (v / 1000) + 'K' : v } } } }
+            });
+        }
+
+        // ================= Common Chart & Table Functions =================
+        function calculateAvg(data, key) {
+            if (!key) return NaN;
+            let valid = data.map(r => parseFloat(getVal(r, key))).filter(v => !isNaN(v));
+            return valid.length ? valid.reduce((a,b)=>a+b,0)/valid.length : NaN;
+        }
+
+        function drawChart(data, canvasId, chartInst, setInst, colorBar, colorLine, isBp = false) {
+            if (chartInst) chartInst.destroy();
+            let mKey = isBp ? findColumnKey(data[0]||{},['Date[Date]','month','Date']) : COL_MONTH;
+            let csiKey = isBp ? findColumnKey(data[0]||{},['TTL_BP_CSI_Score','CSI']) : COL_CSI;
+            let npsKey = isBp ? findColumnKey(data[0]||{},['Q10_BP_score','Q10_score','Q10','NPS']) : COL_NPS;
+            let agg = {};
+            data.forEach(r => {
+                let m = formatMonthName(r[mKey]); if (!m) return;
+                if (!agg[m]) agg[m] = { csiSum:0, npsSum:0, count:0, order: MONTH_ORDER_MAP[m]||99 };
+                let c = parseFloat(getVal(r, csiKey)), n = parseFloat(getVal(r, npsKey));
+                if (!isNaN(c)) agg[m].csiSum += c; if (!isNaN(n)) agg[m].npsSum += n;
+                agg[m].count++;
+            });
+            let sorted = Object.keys(agg).sort((a,b) => agg[a].order - agg[b].order);
+            setInst(new Chart(document.getElementById(canvasId).getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: sorted,
+                    datasets: [
+                        { type: 'line', label: 'NPS Score', data: sorted.map(m=>(agg[m].npsSum/agg[m].count)*100), borderColor: colorLine, backgroundColor: colorLine, borderWidth: 3, datalabels: { align: 'top', color: colorLine, font: { weight: 'bold' }, formatter: v => v ? v.toFixed(1) + '%' : '' } },
+                        { type: 'bar', label: 'CSI Score', data: sorted.map(m=>(agg[m].csiSum/agg[m].count)*100), backgroundColor: colorBar, borderRadius: 4, datalabels: { align: 'center', anchor: 'center', color: 'white', font: { weight: 'bold' }, formatter: v => v ? v.toFixed(1) + '%' : '' } }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, onClick: function(e, el) { handleChartClick(e, el, this); }, scales: { y: { min: 0, max: 120, ticks: { callback: v => v + "%" } } } }
+            }));
+        }
+
+        function drawPartChart(data) {
+            if (partChartInstance) partChartInstance.destroy();
+            let pKey = findColumnKey(data[0]||{},['purchase','actual','amount','sale','part']), tKey = findColumnKey(data[0]||{},['SumPart_Sale_target','target','เป้า','plan']), mKey = findColumnKey(data[0]||{},['month','เดือน']);
+            let agg = {};
+            data.forEach(r => { if (!r[mKey]) return; let m = formatMonthName(r[mKey]); if (m) { if (!agg[m]) agg[m] = {p:0,t:0}; agg[m].p += parseFloat(r[pKey])||0; agg[m].t += parseFloat(r[tKey])||0; } });
+            let labels = Object.keys(agg);
+            let sumT = labels.reduce((s,l)=>s+agg[l].t,0), sumP = labels.reduce((s,l)=>s+agg[l].p,0);
+            document.getElementById('kpiPartTarget').textContent = (sumT/1e6).toFixed(2)+'M';
+            document.getElementById('kpiPartPurchase').textContent = (sumP/1e6).toFixed(2)+'M';
+            document.getElementById('kpiPartAchieved').textContent = sumT > 0 ? ((sumP/sumT)*100).toFixed(1)+'%' : '-';
+            partChartInstance = new Chart(document.getElementById('partPurchaseChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { type: 'line', label: 'Target', data: labels.map(l=>agg[l].t/1e6), borderColor: '#1A1A1A', borderDash: [5,5], datalabels: { align: 'bottom', color: '#1A1A1A', font: { weight: 'bold' }, formatter: v => v ? v.toFixed(1)+'M' : '' } },
+                        { type: 'bar', label: 'Purchase', data: labels.map(l=>agg[l].p/1e6), backgroundColor: '#900C3F', borderRadius: 4, datalabels: { align: 'center', anchor: 'center', color: 'white', font: { weight: 'bold' }, formatter: v => v ? v.toFixed(1)+'M' : '' } }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, onClick: function(e, el) { handleChartClick(e, el, this); } }
+            });
+        }
+
+        function drawAccChart(data) {
+            if (accChartInstance) accChartInstance.destroy();
+            let pKey = findColumnKey(data[0]||{},['purchase','actual','amount','sale','part']), mKey = findColumnKey(data[0]||{},['month','เดือน']);
+            let agg = {};
+            data.forEach(r => { if (!r[mKey]) return; let m = formatMonthName(r[mKey]); if (m) agg[m] = (agg[m]||0) + (parseFloat(r[pKey])||0); });
+            document.getElementById('kpiAccPurchase').textContent = (Object.values(agg).reduce((s,v)=>s+v,0)/1e6).toFixed(2)+'M';
+            accChartInstance = new Chart(document.getElementById('accPurchaseChart').getContext('2d'), {
+                type: 'bar',
+                data: { labels: Object.keys(agg), datasets: [{ label: 'Purchase', data: Object.keys(agg).map(l=>agg[l]/1e6), backgroundColor: '#900C3F', borderRadius: 4, datalabels: { align: 'center', anchor: 'center', color: 'white', font: { weight: 'bold' }, formatter: v => v ? v.toFixed(1)+'M' : '' } }] },
+                options: { responsive: true, maintainAspectRatio: false, onClick: function(e, el) { handleChartClick(e, el, this); } }
+            });
+        }
+
+        function renderRetentionChart(data) {
+            if (!data || data.length === 0) return;
+            let yesCount = 0, noCount = 0, aggByMY = {};
+            let lv3Col = findColumnKey(data[0]||{}, ['Retention_lv_3[Retention LV3]','Retention LV3','Retention']) || 'Retention_lv_3[Retention LV3]';
+            let nextPmCol = findColumnKey(data[0]||{}, ['Retention_lv_3[Next PM]','Next PM','Next_PM']) || 'Retention_lv_3[Next PM]';
+            const selYear = document.getElementById('yearFilter').value;
+            data.forEach(r => {
+                let val = r[lv3Col]; if (!val) return;
+                let s = String(val).trim().toLowerCase();
+                if (s === 'yes') yesCount++;
+                else if (s === 'no') {
+                    noCount++;
+                    let pmVal = r[nextPmCol], y = extractYear(pmVal) || 'N/A';
+                    if (selYear && y !== selYear) return;
+                    let mIdx = (typeof pmVal === 'number' && pmVal >= 1 && pmVal <= 12) ? pmVal - 1 : (MONTH_ORDER_MAP[formatMonthName(pmVal)] - 1);
+                    if (mIdx >= 0 && mIdx <= 11) {
+                        let key = `${y}-${String(mIdx+1).padStart(2,'0')}`;
+                        let lbl = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][mIdx];
+                        if (!aggByMY[key]) aggByMY[key] = { y: y, mLabel: lbl, count: 0 };
+                        aggByMY[key].count++;
+                    }
+                }
+            });
+            let sortedKeys = Object.keys(aggByMY).sort();
+            const wrapper = document.getElementById('retentionBarWrapper');
+            if (wrapper) wrapper.style.minWidth = sortedKeys.length > 12 ? (sortedKeys.length * 60) + 'px' : '100%';
+
+            if (retentionChartInstance) retentionChartInstance.destroy();
+            retentionChartInstance = new Chart(document.getElementById('retentionPieChart').getContext('2d'), {
+                type: 'pie',
+                data: { labels: ['Yes','No'], datasets: [{ data: [yesCount, noCount], backgroundColor: ['#27AE60','#900C3F'], borderWidth: 1 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' }, title: { display: true, text: 'Retention Rate (%)', font: { size: 16, weight: 'bold' } }, datalabels: { color: '#fff', font: { weight: 'bold', size: 18 }, formatter: (v, ctx) => { let sum = ctx.chart._metasets[0].total; return (sum && v > 0) ? (v*100/sum).toFixed(1)+'%' : ''; } } } }
+            });
+            if (retentionBarChartInstance) retentionBarChartInstance.destroy();
+            retentionBarChartInstance = new Chart(document.getElementById('retentionBarChart').getContext('2d'), {
+                type: 'bar',
+                data: { labels: sortedKeys.map(k => [aggByMY[k].mLabel, aggByMY[k].y]), datasets: [{ label: 'Pending Customer', data: sortedKeys.map(k => aggByMY[k].count), backgroundColor: '#1A1A1A', borderRadius: 4, datalabels: { align: 'end', anchor: 'end', color: '#1A1A1A', font: { weight: 'bold', size: 12 }, formatter: v => v > 0 ? v : '' } }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: 'Pending customer by month', font: { size: 16, weight: 'bold' } } }, scales: { y: { beginAtZero: true } } }
+            });
+        }
+
+        function renderDataTables(tableId, data, cols) {
+            let btn = tableId === 'rawDataTable' ? document.getElementById('btnExportExcel') : tableId === 'rawBpDataTable' ? document.getElementById('btnExportBpExcel') : tableId === 'rawRetDataTable' ? document.getElementById('btnExportRetExcel') : null;
+            if ($.fn.DataTable.isDataTable('#' + tableId)) $('#' + tableId).DataTable().clear().destroy();
+            const tbody = document.querySelector(`#${tableId} tbody`); tbody.innerHTML = '';
+            if (!data || data.length === 0) { if (btn) btn.disabled = true; return; }
+            if (btn) btn.disabled = false;
+            let html = '';
+            data.forEach(r => {
+                html += '<tr>';
+                cols.forEach(c => {
+                    let v = (c === 'Report Month') ? formatReportMonth(getVal(r, 'Date[Date]')) : getVal(r, c);
+                    if (typeof v === 'number' && !Number.isInteger(v)) v = v.toFixed(2);
+                    html += `<td>${v !== null && v !== undefined ? v : ''}</td>`;
+                });
+                html += '</tr>';
+            });
+            tbody.innerHTML = html;
+            $(`#${tableId}`).DataTable({ pageLength: 10, scrollX: true, autoWidth: false, language: { search: "ค้นหาข้อมูล:" } });
+        }
+
+        function exportToExcel() {
+            const cols = ['Report Month','Arrival Time','Delivery Time','Store Name','Repair Order','Repair Item Name','Q1','Q1 Cmt','Q2','Q2 Cmt','Q3','Q3 Cmt','Q4','Q4 Cmt','Q5','Q5 Cmt','Q6','Q6 Cmt','Q7','Q7 Cmt','Q8','Q8 Cmt','Q9','Q9 Cmt','Other Cmt'].map(c => ({ header: c, key: c }));
+            exportToSheet(currentFilteredRawData, 'CSI_Raw_Data', cols);
+        }
+        function exportBpToExcel() {
+            const cols = ['Report Month','Arrival Time','Delivery Time','Store Name','Repair Order','Repair Item Name','Q1','Q1 Cmt','Q2','Q2 Cmt','Q3','Q3 Cmt','Q4','Q4 Cmt','Q5','Q5 Cmt','Q6','Q6 Cmt','Q7','Q7 Cmt','Q8','Q8 Cmt','Q9','Q9 Cmt','Q10','Q10 Cmt','Other Cmt'].map(c => ({ header: c, key: c }));
+            exportToSheet(currentFilteredBpRawData, 'BP_CSI_Raw_Data', cols);
+        }
+        function exportRetToExcel() {
+            exportToSheet(currentFilteredRetData, 'Retention_Raw_Data', [
+                { header: 'Store Name', key: 'Retention_lv_3[Last PM Store]' }, { header: 'VIN', key: 'Retention_lv_3[VIN]' },
+                { header: 'Retention LV3', key: 'Retention_lv_3[Retention LV3]' }, { header: 'Next PM', key: 'Retention_lv_3[Next PM]' }
+            ]);
+        }
+        function exportToSheet(data, prefix, cols) {
+            if (!data.length) return;
+            const formatted = data.map(r => {
+                let o = {};
+                cols.forEach(c => {
+                    let v = c.key === 'Report Month' ? formatReportMonth(getVal(r, 'Date[Date]')) : getVal(r, c.key);
+                    if (typeof v === 'number' && !Number.isInteger(v)) v = Number(v.toFixed(2));
+                    o[c.header] = (v !== null && v !== undefined) ? v : '';
+                });
+                return o;
+            });
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(formatted), "RawData");
+            const s = document.getElementById('storeFilter').value.replace(/[^a-z0-9]/gi, '_') || "All";
+            XLSX.writeFile(wb, `${prefix}_${s}_${dateStr}.xlsx`);
+        }
+
+        function colorScore(val) {
+            if (isNaN(val)) return '-';
+            let p = val * 100;
+            return `<span class="${p >= 97.0 ? 'text-green' : 'text-red'}">${p.toFixed(1)}%</span>`;
+        }
+
+        function renderRankingAndDetails(globalData, localData, topId, botId, detId, sCol, mCol, cCol, nCol, qCols) {
+            let sAgg = {};
+            globalData.forEach(r => { let s = r[sCol]; if (s) { if (!sAgg[s]) sAgg[s] = {c:0,v:0}; let v = parseFloat(getVal(r, cCol)); if (!isNaN(v)) { sAgg[s].v += v; sAgg[s].c++; } } });
+            let ranks = Object.keys(sAgg).map(k => ({ s: k, v: sAgg[k].v / sAgg[k].c })).sort((a,b) => b.v - a.v);
+            const renderRank = (id, arr) => {
+                let tb = document.querySelector(`#${id} tbody`); tb.innerHTML = arr.length ? '' : '<tr><td colspan="2" style="text-align:center;">ไม่มีข้อมูล</td></tr>';
+                arr.forEach(x => tb.innerHTML += `<tr><td>${x.s}</td><td>${(x.v*100).toFixed(1)}%</td></tr>`);
+            };
+            renderRank(topId, ranks.slice(0, 5)); renderRank(botId, ranks.slice().reverse().slice(0, 5));
+
+            let mAgg = {};
+            localData.forEach(r => {
+                let m = formatMonthName(r[mCol]); if (!m) return;
+                if (!mAgg[m]) mAgg[m] = { order: MONTH_ORDER_MAP[m]||99, c:0, q:Array(qCols.length).fill(0), csi:0, nps:0 };
+                qCols.forEach((q,i) => { let v = parseFloat(getVal(r, q)); if (!isNaN(v)) mAgg[m].q[i] += v; });
+                let csi = parseFloat(getVal(r, cCol)), nps = parseFloat(getVal(r, nCol));
+                if (!isNaN(csi)) mAgg[m].csi += csi; if (!isNaN(nps)) mAgg[m].nps += nps;
+                mAgg[m].c++;
+            });
+            let sortedM = Object.keys(mAgg).sort((a,b) => mAgg[a].order - mAgg[b].order);
+            let detTb = document.querySelector(`#${detId} tbody`);
+            detTb.innerHTML = sortedM.length ? '' : `<tr><td colspan="${qCols.length + 3}" style="text-align:center;">ไม่มีข้อมูลสำหรับสาขานี้</td></tr>`;
+            sortedM.forEach(m => {
+                let dObj = mAgg[m], tr = `<tr><td>${m}</td>`;
+                dObj.q.forEach(q => tr += `<td>${colorScore(q/dObj.c)}</td>`);
+                detTb.innerHTML += tr + `<td><strong>${colorScore(dObj.csi/dObj.c)}</strong></td><td><strong>${colorScore(dObj.nps/dObj.c)}</strong></td></tr>`;
+            });
+        }
+
+        function renderRepairOrder(data) {
+            let jCol = findColumnKey(data[0]||{},['Job type','Repair_type']), cCol = findColumnKey(data[0]||{},['DistinctCountRepair_Order','Count','Total']), mCol = findColumnKey(data[0]||{},['Date','Date[Date]','month']);
+            let p=0, g=0, w=0, gw=0, b=0;
+            let tData = { PM:Array(12).fill(0), GR:Array(12).fill(0), WA:Array(12).fill(0), GW:Array(12).fill(0), BCS:Array(12).fill(0) }, monthly = Array(12).fill(0);
+            data.forEach(r => {
+                let c = parseInt(r[cCol])||0, j = String(r[jCol]||'').toUpperCase(), mRaw = r[mCol];
+                let mIdx = (typeof mRaw === 'number' && mRaw >= 1 && mRaw <= 12) ? parseInt(mRaw) - 1 : (MONTH_ORDER_MAP[formatMonthName(mRaw)] - 1);
+                let key = '';
+                if (j.includes('PM')) { p+=c; key='PM'; } else if (j.includes('GR')) { g+=c; key='GR'; } else if (j.includes('WA')) { w+=c; key='WA'; } else if (j.includes('GW')) { gw+=c; key='GW'; } else if (j.includes('BCS')) { b+=c; key='BCS'; }
+                if (key && mIdx >= 0 && mIdx <= 11) { tData[key][mIdx] += c; monthly[mIdx] += c; }
+            });
+            let sum = p + g + w + gw + b;
+            document.getElementById('kpiSumRO').textContent = sum.toLocaleString(); document.getElementById('kpiRoTotal').textContent = sum.toLocaleString();
+            document.getElementById('kpiRoPM').textContent = p.toLocaleString(); document.getElementById('kpiRoGR').textContent = g.toLocaleString();
+            document.getElementById('kpiRoWA').textContent = w.toLocaleString(); document.getElementById('kpiRoGW').textContent = gw.toLocaleString();
+            document.getElementById('kpiRoBCS').textContent = b.toLocaleString();
+
+            let tb = document.querySelector('#tableRoDetail tbody'); tb.innerHTML = '';
+            let colSums = Array(12).fill(0);
+            ['PM','GR','WA','GW','BCS'].forEach(jt => {
+                let row = `<tr><td>${jt}</td>`, rs = 0;
+                for (let i=0; i<12; i++) { let v = tData[jt][i]; rs += v; colSums[i] += v; row += `<td>${v>0?v.toLocaleString():''}</td>`; }
+                tb.innerHTML += row + `<td><strong>${rs.toLocaleString()}</strong></td></tr>`;
+            });
+            let trTot = `<tr><td><strong>Total</strong></td>`;
+            for (let i=0; i<12; i++) trTot += `<td><strong>${colSums[i]>0?colSums[i].toLocaleString():''}</strong></td>`;
+            tb.innerHTML += trTot + `<td><strong>${sum.toLocaleString()}</strong></td></tr>`;
+
+            if (roChartInstance) roChartInstance.destroy();
+            roChartInstance = new Chart(document.getElementById('roChart').getContext('2d'), {
+                type: 'bar',
+                data: { labels: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], datasets: [{ label: 'Repair Order', data: monthly, backgroundColor: '#900C3F', datalabels: { align: 'center', anchor: 'center', color: 'white', font: { weight: 'bold', size: 12 }, formatter: v => v > 0 ? v.toLocaleString() : '' } }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, onClick: function(e, el) { handleChartClick(e, el, this); } }
+            });
+        }
+    </script>
+</body>
+</html>

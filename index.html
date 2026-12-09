@@ -491,7 +491,10 @@
                     </div>
                 </div>
                 <div class="table-wrapper">
-                    <h3>SSOS Monthly Breakdown</h3>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+                        <h3 style="margin:0;">SSOS Monthly Breakdown</h3>
+                        <button id="btnExportSsosExcel" class="export-btn" onclick="exportSsosToExcel()" disabled><i class="fas fa-file-excel"></i> Export Excel</button>
+                    </div>
                     <table class="summary-table" id="tableSsosDetail">
                         <thead>
                             <tr>
@@ -516,7 +519,7 @@
         let rawSummaryData = [], rawCsiTableData = [], rawPartData = [], rawAccData = [];
         let rawBpCsiData = [], rawBpRawData = [], rawRepairData = [], rawRetentionData = [];
         let rawRevenueData = [], rawSsosData = [];
-        let currentFilteredRawData = [], currentFilteredBpRawData = [], currentFilteredRetData = [];
+        let currentFilteredRawData = [], currentFilteredBpRawData = [], currentFilteredRetData = [], currentSsosExportRows = [];
 
         let csiChartInstance = null, partChartInstance = null, accChartInstance = null;
         let bpCsiChartInstance = null, roChartInstance = null, retentionChartInstance = null, retentionBarChartInstance = null;
@@ -1097,6 +1100,9 @@
             const tb = document.querySelector('#tableSsosDetail tbody');
             tb.innerHTML = '';
 
+            const btnExportSsos = document.getElementById('btnExportSsosExcel');
+            currentSsosExportRows = [];
+
             if (!data || data.length === 0) {
                 setSsosCard('kpiSsosTotal', 'statusSsosTotal', NaN, 80);
                 setSsosCard('kpiSsosManpower', 'statusSsosManpower', NaN, 100);
@@ -1104,6 +1110,7 @@
                 document.getElementById('kpiSsosMobile').textContent = 'TBC';
                 document.getElementById('kpiSumSsos').textContent = '-';
                 tb.innerHTML = '<tr><td colspan="14" style="text-align:center;">ไม่มีข้อมูล SSOS</td></tr>';
+                if (btnExportSsos) btnExportSsos.disabled = true;
                 return;
             }
 
@@ -1171,17 +1178,24 @@
                 return (!isNaN(na) && !isNaN(nb)) ? na - nb : 0;
             });
 
+            const MONTH_COLS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
             rows.forEach((item, idx) => {
                 const isSum = item.topic.toLowerCase().includes('สรุปผลคะแนนมาตรฐาน ssos');
-                let tr = `<tr class="${isSum ? 'ssos-row-summary' : ''}"><td style="text-align:center;">${item.no || (idx + 1)}</td><td style="text-align:left;">${item.topic}</td>`;
+                const displayNo = item.no || (idx + 1);
+                let tr = `<tr class="${isSum ? 'ssos-row-summary' : ''}"><td style="text-align:center;">${displayNo}</td><td style="text-align:left;">${item.topic}</td>`;
+                let exportRow = { 'No.': displayNo, 'Topic': item.topic };
                 for (let i = 0; i < 12; i++) {
                     const cell = item.months[i];
-                    if (cell.count > 0) tr += `<td>${(cell.sum / cell.count).toFixed(1)}%</td>`;
-                    else if (cell.text) tr += `<td>${cell.text}</td>`;
-                    else tr += `<td>-</td>`;
+                    let cellText = '-';
+                    if (cell.count > 0) cellText = (cell.sum / cell.count).toFixed(1) + '%';
+                    else if (cell.text) cellText = cell.text;
+                    tr += `<td>${cellText}</td>`;
+                    exportRow[MONTH_COLS[i]] = cellText;
                 }
                 tb.innerHTML += tr + '</tr>';
+                currentSsosExportRows.push(exportRow);
             });
+            if (btnExportSsos) btnExportSsos.disabled = (currentSsosExportRows.length === 0);
         }
 
         // ================= Revenue Render =================
@@ -1412,6 +1426,20 @@
                 { header: 'Store Name', key: 'Retention_lv_3[Last PM Store]' }, { header: 'VIN', key: 'Retention_lv_3[VIN]' },
                 { header: 'Retention LV3', key: 'Retention_lv_3[Retention LV3]' }, { header: 'Next PM', key: 'Retention_lv_3[Next PM]' }
             ]);
+        }
+        function exportSsosToExcel() {
+            if (!currentSsosExportRows.length) return;
+            const ws = XLSX.utils.json_to_sheet(currentSsosExportRows);
+            ws['!cols'] = [
+                { wch: 8 }, { wch: 55 },
+                { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 },
+                { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }
+            ];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "SSOS_Summary");
+            const s = document.getElementById('storeFilter').value.replace(/[^a-z0-9]/gi, '_') || "All";
+            const y = document.getElementById('yearFilter').value || "AllYears";
+            XLSX.writeFile(wb, `SSOS_Result_${s}_${y}_${dateStr}.xlsx`);
         }
         function exportToSheet(data, prefix, cols) {
             if (!data.length) return;

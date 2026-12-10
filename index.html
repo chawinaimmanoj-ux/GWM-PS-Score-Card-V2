@@ -166,6 +166,130 @@
         .scrollable-chart::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
         .scrollable-chart::-webkit-scrollbar-thumb:hover { background: #900C3F; }
 
+
+        /* Redesigned Summary UI (Executive Control Center) */
+        .summary-hero {
+            background: linear-gradient(135deg, #1A1A1A 0%, #2D1420 60%, #900C3F 100%);
+            color: #ffffff;
+            border-radius: 12px;
+            padding: 24px 28px;
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 8px 24px rgba(144, 12, 63, 0.16);
+        }
+        .summary-hero-left { display: flex; align-items: center; gap: 18px; }
+        .summary-hero-icon {
+            width: 58px; height: 58px; border-radius: 14px;
+            background: rgba(255, 255, 255, 0.14);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px; color: #ffffff; flex-shrink: 0;
+        }
+        .summary-hero-eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; opacity: 0.8; margin-bottom: 4px; }
+        .summary-hero-title { font-size: 24px; font-weight: 700; margin: 0 0 4px 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .summary-hero-sub { font-size: 13px; opacity: 0.88; margin: 0; }
+        .hero-badge {
+            font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px;
+            text-transform: uppercase; letter-spacing: 0.6px;
+        }
+        .hero-badge.excellent { background: #27AE60; color: #fff; }
+        .hero-badge.ontrack { background: #F39C12; color: #fff; }
+        .hero-badge.attention { background: #E74C3C; color: #fff; }
+        .hero-badge.neutral { background: rgba(255,255,255,0.22); color: #fff; }
+        .summary-hero-right { min-width: 220px; text-align: right; }
+        .hero-score-big { font-size: 30px; font-weight: 700; line-height: 1.1; }
+        .hero-score-lbl { font-size: 12px; opacity: 0.85; margin-bottom: 8px; }
+        .hero-bar-track { width: 100%; height: 8px; background: rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden; }
+        .hero-bar-fill { height: 100%; background: #2ECC71; border-radius: 999px; width: 0%; transition: width 0.5s ease; }
+
+        .summary-group { margin-bottom: 28px; }
+        .summary-group-header {
+            display: flex; align-items: center; gap: 10px;
+            margin: 0 0 14px 0; font-size: 15px; font-weight: 700; color: var(--gwm-dark);
+            padding-bottom: 8px; border-bottom: 1px solid var(--border-color);
+        }
+        .summary-group-header i { color: var(--gwm-red); }
+        .summary-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+        .summary-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+        .kpi-card-v2 {
+            background: var(--surface); border: 1px solid var(--border-color); border-radius: 10px;
+            padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03); transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        .kpi-card-v2:hover { transform: translateY(-3px); border-color: var(--gwm-red); box-shadow: 0 8px 18px rgba(144,12,63,0.10); }
+        .kpi-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .kpi-card-meta { display: flex; align-items: center; gap: 10px; }
+        .kpi-mini-icon {
+            width: 38px; height: 38px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
+        }
+        .kpi-mini-icon.primary { background: #fde8ec; color: var(--gwm-red); }
+        .kpi-mini-icon.success { background: #e8f5e9; color: var(--exec-green); }
+        .kpi-mini-icon.info { background: #e3f2fd; color: var(--exec-blue); }
+        .kpi-mini-icon.warning { background: #fbeee6; color: var(--exec-orange); }
+        .kpi-mini-icon.neutral { background: #f0f3f4; color: var(--exec-grey); }
+        .kpi-card-name { font-size: 12px; font-weight: 700; color: var(--text-gray); text-transform: uppercase; letter-spacing: 0.4px; }
+        .kpi-pill {
+            font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+            white-space: nowrap; flex-shrink: 0;
+        }
+        .kpi-pill.pass { background: #e8f5e9; color: #1e8449; }
+        .kpi-pill.fail { background: #fde8ec; color: var(--gwm-red); }
+        .kpi-pill.neutral { background: #f0f3f4; color: var(--text-gray); }
+        .kpi-card-value-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+        .kpi-card-val { font-size: 28px; font-weight: 700; color: var(--gwm-dark); line-height: 1.1; }
+        .kpi-card-target { font-size: 12px; color: var(--text-gray); font-weight: 600; }
+        .kpi-prog-track { width: 100%; height: 6px; background: #eceff1; border-radius: 999px; overflow: hidden; }
+        .kpi-prog-fill { height: 100%; border-radius: 999px; width: 0%; transition: width 0.45s ease; background: var(--gwm-red); }
+        .kpi-prog-fill.pass { background: var(--exec-green); }
+        .kpi-prog-fill.fail { background: var(--gwm-red); }
+        .kpi-prog-fill.info { background: var(--exec-blue); }
+        .kpi-prog-fill.warning { background: var(--exec-orange); }
+
+        /* Admin Setting Panel */
+        .admin-panel {
+            background: var(--surface); border: 1px solid var(--border-color); border-radius: 10px;
+            padding: 24px 28px; max-width: 820px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .admin-target-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 24px; margin-bottom: 24px;
+        }
+        .admin-field {
+            background: #fafafa; border: 1px solid var(--border-color); border-radius: 8px;
+            padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+        }
+        .admin-field label { font-size: 13px; font-weight: 700; color: var(--gwm-dark); display: flex; align-items: center; gap: 8px; }
+        .admin-field label i { color: var(--gwm-red); width: 16px; text-align: center; }
+        .admin-field-input-row { display: flex; align-items: center; gap: 8px; }
+        .admin-field-input-row input {
+            width: 110px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px;
+            font-size: 15px; font-weight: 700; color: var(--gwm-dark); outline: none;
+        }
+        .admin-field-input-row input:focus { border-color: var(--gwm-red); box-shadow: 0 0 0 2px rgba(144,12,63,0.15); }
+        .admin-field-hint { font-size: 11px; color: var(--text-gray); }
+        .admin-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .btn-secondary {
+            padding: 10px 18px; background: var(--bg-light); color: var(--text-dark);
+            border: 1px solid #ccc; border-radius: 6px; font-size: 14px; font-weight: 600;
+            cursor: pointer; transition: 0.2s;
+        }
+        .btn-secondary:hover { background: #e2e2e2; }
+        .admin-save-status {
+            font-size: 13px; font-weight: 600; color: var(--exec-green); display: none;
+            align-items: center; gap: 6px;
+        }
+
+        @media (max-width: 1200px) { .summary-grid-4 { grid-template-columns: repeat(2, 1fr); } .summary-grid-3 { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) {
+            .summary-grid-4, .summary-grid-3, .admin-target-grid { grid-template-columns: 1fr; }
+            .summary-hero-right { width: 100%; text-align: left; }
+        }
+
         @media (max-width: 1200px) { .rev-top-grid, .rev-bottom-grid { grid-template-columns: 1fr; } .ssos-kpi-grid { grid-template-columns: repeat(3, 1fr); } }
         @media (max-width: 1024px) { .bottom-section, .retention-charts { grid-template-columns: 1fr; } }
         @media (max-width: 768px) {
@@ -233,6 +357,7 @@
                 <li data-tab="retention"><a href="#retention" onclick="switchTab('retention', event)"><i class="fas fa-user-check"></i> Retention Rate</a></li>
                 <li data-tab="revenue"><a href="#revenue" onclick="switchTab('revenue', event)"><i class="fas fa-file-invoice-dollar"></i> Revenue</a></li>
                 <li data-tab="ssos"><a href="#ssos" onclick="switchTab('ssos', event)"><i class="fas fa-clipboard-check"></i> SSOS Result</a></li>
+                <li id="adminSettingMenu" class="hidden" data-tab="admin-setting"><a href="#admin-setting" onclick="switchTab('admin-setting', event)"><i class="fas fa-sliders-h"></i> KPI Target Setting</a></li>
             </ul>
             <div class="sidebar-footer">
                 <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> ออกจากระบบ</button>
@@ -285,18 +410,192 @@
 
             <!-- TAB 0: Summary -->
             <div id="section-summary" class="tab-section active">
-                <h3 style="margin-top:0; margin-bottom: 20px; color: var(--gwm-dark); border-bottom: 2px solid var(--gwm-red); display: inline-block; padding-bottom: 5px;">Overall Performance Summary</h3>
-                <div class="kpi-container">
-                    <div class="kpi-box clickable" onclick="switchTab('csi')"><div class="kpi-icon primary"><i class="fas fa-smile"></i></div><div class="kpi-content"><div class="kpi-title">Avg CSI Score</div><div class="kpi-val-primary" id="kpiSumCSI">--%</div></div></div>
-                    <div class="kpi-box clickable" onclick="switchTab('csi')"><div class="kpi-icon success"><i class="fas fa-heart"></i></div><div class="kpi-content"><div class="kpi-title">Avg NPS Score</div><div class="kpi-val-success" id="kpiSumNPS">--%</div></div></div>
-                    <div class="kpi-box clickable" onclick="switchTab('bp-csi')"><div class="kpi-icon primary"><i class="fas fa-paint-roller"></i></div><div class="kpi-content"><div class="kpi-title">Avg BP CSI Score</div><div class="kpi-val-primary" id="kpiSumBpCSI">--%</div></div></div>
-                    <div class="kpi-box clickable" onclick="switchTab('bp-csi')"><div class="kpi-icon success"><i class="fas fa-heart"></i></div><div class="kpi-content"><div class="kpi-title">Avg BP NPS Score</div><div class="kpi-val-success" id="kpiSumBpNPS">--%</div></div></div>
-                    <div class="kpi-box clickable" onclick="switchTab('part')"><div class="kpi-icon info"><i class="fas fa-boxes"></i></div><div class="kpi-content"><div class="kpi-title">Part Purchase (THB)</div><div class="kpi-val-info" id="kpiSumPart">--</div></div></div>
-                    <div class="kpi-box clickable" onclick="switchTab('accessory')"><div class="kpi-icon warning"><i class="fas fa-gem"></i></div><div class="kpi-content"><div class="kpi-title">Acc Purchase (THB)</div><div class="kpi-val-warning" id="kpiSumAcc">--</div></div></div>
-                    <div class="kpi-box clickable" onclick="switchTab('repair')"><div class="kpi-icon neutral"><i class="fas fa-wrench"></i></div><div class="kpi-content"><div class="kpi-title">Total Repair Order</div><div class="kpi-val-neutral" id="kpiSumRO">--</div></div></div>
-                    <div class="kpi-box clickable" onclick="switchTab('retention')"><div class="kpi-icon success"><i class="fas fa-user-check"></i></div><div class="kpi-content"><div class="kpi-title">Retention Rate (Yes)</div><div class="kpi-val-success" id="kpiSumRetention">--%</div></div></div>
-                    <div class="kpi-box clickable" onclick="switchTab('revenue')"><div class="kpi-icon info"><i class="fas fa-file-invoice-dollar"></i></div><div class="kpi-content"><div class="kpi-title">Revenue per RO (THB)</div><div class="kpi-val-info" id="kpiSumRevPerRO">--</div></div></div>
-                    <div class="kpi-box clickable" onclick="switchTab('ssos')"><div class="kpi-icon primary"><i class="fas fa-clipboard-check"></i></div><div class="kpi-content"><div class="kpi-title">SSOS Result</div><div class="kpi-val-primary" id="kpiSumSsos">--%</div></div></div>
+                <!-- Executive Hero Pulse Card -->
+                <div class="summary-hero">
+                    <div class="summary-hero-left">
+                        <div class="summary-hero-icon"><i class="fas fa-tachometer-alt"></i></div>
+                        <div>
+                            <div class="summary-hero-eyebrow">Aftersales Performance Health Pulse</div>
+                            <h3 class="summary-hero-title">
+                                <span id="heroHealthTitle">Loading...</span>
+                                <span class="hero-badge neutral" id="heroHealthBadge">--</span>
+                            </h3>
+                            <p class="summary-hero-sub" id="heroHealthSub">สรุปภาพรวม KPI เทียบกับเป้าหมายมาตรฐาน</p>
+                        </div>
+                    </div>
+                    <div class="summary-hero-right">
+                        <div class="hero-score-big" id="heroPassCount">-- / --</div>
+                        <div class="hero-score-lbl">KPIs Achieved Target</div>
+                        <div class="hero-bar-track"><div class="hero-bar-fill" id="heroPassBar"></div></div>
+                    </div>
+                </div>
+
+                <!-- Group 1: Customer Satisfaction -->
+                <div class="summary-group">
+                    <div class="summary-group-header"><i class="fas fa-smile"></i> Customer Satisfaction (CSI &amp; NPS)</div>
+                    <div class="summary-grid-4">
+                        <div class="kpi-card-v2" onclick="switchTab('csi')">
+                            <div class="kpi-card-top">
+                                <div class="kpi-card-meta">
+                                    <div class="kpi-mini-icon primary"><i class="fas fa-smile"></i></div>
+                                    <div class="kpi-card-name">Avg CSI Score</div>
+                                </div>
+                                <span class="kpi-pill neutral" id="badgeSumCSI">--</span>
+                            </div>
+                            <div class="kpi-card-value-row">
+                                <div class="kpi-card-val" id="kpiSumCSI">--%</div>
+                                <div class="kpi-card-target" id="targetLblCSI">Target: --%</div>
+                            </div>
+                            <div class="kpi-prog-track"><div class="kpi-prog-fill" id="progSumCSI"></div></div>
+                        </div>
+
+                        <div class="kpi-card-v2" onclick="switchTab('csi')">
+                            <div class="kpi-card-top">
+                                <div class="kpi-card-meta">
+                                    <div class="kpi-mini-icon success"><i class="fas fa-heart"></i></div>
+                                    <div class="kpi-card-name">Avg NPS Score</div>
+                                </div>
+                                <span class="kpi-pill neutral" id="badgeSumNPS">--</span>
+                            </div>
+                            <div class="kpi-card-value-row">
+                                <div class="kpi-card-val" id="kpiSumNPS">--%</div>
+                                <div class="kpi-card-target" id="targetLblNPS">Target: --%</div>
+                            </div>
+                            <div class="kpi-prog-track"><div class="kpi-prog-fill" id="progSumNPS"></div></div>
+                        </div>
+
+                        <div class="kpi-card-v2" onclick="switchTab('bp-csi')">
+                            <div class="kpi-card-top">
+                                <div class="kpi-card-meta">
+                                    <div class="kpi-mini-icon primary"><i class="fas fa-paint-roller"></i></div>
+                                    <div class="kpi-card-name">Avg BP CSI Score</div>
+                                </div>
+                                <span class="kpi-pill neutral" id="badgeSumBpCSI">--</span>
+                            </div>
+                            <div class="kpi-card-value-row">
+                                <div class="kpi-card-val" id="kpiSumBpCSI">--%</div>
+                                <div class="kpi-card-target" id="targetLblBpCSI">Target: --%</div>
+                            </div>
+                            <div class="kpi-prog-track"><div class="kpi-prog-fill" id="progSumBpCSI"></div></div>
+                        </div>
+
+                        <div class="kpi-card-v2" onclick="switchTab('bp-csi')">
+                            <div class="kpi-card-top">
+                                <div class="kpi-card-meta">
+                                    <div class="kpi-mini-icon success"><i class="fas fa-heart"></i></div>
+                                    <div class="kpi-card-name">Avg BP NPS Score</div>
+                                </div>
+                                <span class="kpi-pill neutral" id="badgeSumBpNPS">--</span>
+                            </div>
+                            <div class="kpi-card-value-row">
+                                <div class="kpi-card-val" id="kpiSumBpNPS">--%</div>
+                                <div class="kpi-card-target" id="targetLblBpNPS">Target: --%</div>
+                            </div>
+                            <div class="kpi-prog-track"><div class="kpi-prog-fill" id="progSumBpNPS"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 2: Commercial & Revenue -->
+                <div class="summary-group">
+                    <div class="summary-group-header"><i class="fas fa-coins"></i> Commercial &amp; Revenue</div>
+                    <div class="summary-grid-3">
+                        <div class="kpi-card-v2" onclick="switchTab('part')">
+                            <div class="kpi-card-top">
+                                <div class="kpi-card-meta">
+                                    <div class="kpi-mini-icon info"><i class="fas fa-boxes"></i></div>
+                                    <div class="kpi-card-name">Part Purchase (THB)</div>
+                                </div>
+                                <span class="kpi-pill neutral" id="badgeSumPart">--</span>
+                            </div>
+                            <div class="kpi-card-value-row">
+                                <div class="kpi-card-val" id="kpiSumPart">--</div>
+                                <div class="kpi-card-target" id="targetLblPart">Achieved: --</div>
+                            </div>
+                            <div class="kpi-prog-track"><div class="kpi-prog-fill info" id="progSumPart"></div></div>
+                        </div>
+
+                        <div class="kpi-card-v2" onclick="switchTab('accessory')">
+                            <div class="kpi-card-top">
+                                <div class="kpi-card-meta">
+                                    <div class="kpi-mini-icon warning"><i class="fas fa-gem"></i></div>
+                                    <div class="kpi-card-name">Acc Purchase (THB)</div>
+                                </div>
+                                <span class="kpi-pill neutral">YTD / Filtered</span>
+                            </div>
+                            <div class="kpi-card-value-row">
+                                <div class="kpi-card-val" id="kpiSumAcc">--</div>
+                                <div class="kpi-card-target">Genuine Accessories</div>
+                            </div>
+                            <div class="kpi-prog-track"><div class="kpi-prog-fill warning" style="width:100%;"></div></div>
+                        </div>
+
+                        <div class="kpi-card-v2" onclick="switchTab('revenue')">
+                            <div class="kpi-card-top">
+                                <div class="kpi-card-meta">
+                                    <div class="kpi-mini-icon info"><i class="fas fa-file-invoice-dollar"></i></div>
+                                    <div class="kpi-card-name">Revenue per RO (THB)</div>
+                                </div>
+                                <span class="kpi-pill neutral">Avg / RO</span>
+                            </div>
+                            <div class="kpi-card-value-row">
+                                <div class="kpi-card-val" id="kpiSumRevPerRO">--</div>
+                                <div class="kpi-card-target">Parts + Labor + Other</div>
+                            </div>
+                            <div class="kpi-prog-track"><div class="kpi-prog-fill info" style="width:100%;"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 3: Operations & Standards -->
+                <div class="summary-group">
+                    <div class="summary-group-header"><i class="fas fa-cogs"></i> Operations &amp; Standards</div>
+                    <div class="summary-grid-3">
+                        <div class="kpi-card-v2" onclick="switchTab('repair')">
+                            <div class="kpi-card-top">
+                                <div class="kpi-card-meta">
+                                    <div class="kpi-mini-icon neutral"><i class="fas fa-wrench"></i></div>
+                                    <div class="kpi-card-name">Total Repair Order</div>
+                                </div>
+                                <span class="kpi-pill neutral">Volume</span>
+                            </div>
+                            <div class="kpi-card-value-row">
+                                <div class="kpi-card-val" id="kpiSumRO">--</div>
+                                <div class="kpi-card-target">PM / GR / WA / GW / BCS</div>
+                            </div>
+                            <div class="kpi-prog-track"><div class="kpi-prog-fill" style="width:100%; background:#7F8C8D;"></div></div>
+                        </div>
+
+                        <div class="kpi-card-v2" onclick="switchTab('retention')">
+                            <div class="kpi-card-top">
+                                <div class="kpi-card-meta">
+                                    <div class="kpi-mini-icon success"><i class="fas fa-user-check"></i></div>
+                                    <div class="kpi-card-name">Retention Rate (Yes)</div>
+                                </div>
+                                <span class="kpi-pill neutral" id="badgeSumRetention">--</span>
+                            </div>
+                            <div class="kpi-card-value-row">
+                                <div class="kpi-card-val" id="kpiSumRetention">--%</div>
+                                <div class="kpi-card-target" id="targetLblRetention">Target: --%</div>
+                            </div>
+                            <div class="kpi-prog-track"><div class="kpi-prog-fill" id="progSumRetention"></div></div>
+                        </div>
+
+                        <div class="kpi-card-v2" onclick="switchTab('ssos')">
+                            <div class="kpi-card-top">
+                                <div class="kpi-card-meta">
+                                    <div class="kpi-mini-icon primary"><i class="fas fa-clipboard-check"></i></div>
+                                    <div class="kpi-card-name">SSOS Result</div>
+                                </div>
+                                <span class="kpi-pill neutral" id="badgeSumSsos">--</span>
+                            </div>
+                            <div class="kpi-card-value-row">
+                                <div class="kpi-card-val" id="kpiSumSsos">--%</div>
+                                <div class="kpi-card-target" id="targetLblSsos">Target: --%</div>
+                            </div>
+                            <div class="kpi-prog-track"><div class="kpi-prog-fill" id="progSumSsos"></div></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -460,19 +759,19 @@
                 </div>
                 <div class="ssos-kpi-grid">
                     <div class="ssos-card">
-                        <div><div class="ssos-card-target-lbl">SSOS Target</div><div class="ssos-card-target-val">80.00%</div></div>
+                        <div><div class="ssos-card-target-lbl">SSOS Target</div><div class="ssos-card-target-val" id="lblSsosTargetVal">80.0%</div></div>
                         <div class="ssos-card-divider"></div>
                         <div><div class="ssos-card-res-lbl">SSOS Result</div><div class="ssos-card-res-val" id="kpiSsosTotal">--</div></div>
                         <div><span class="ssos-status" id="statusSsosTotal">TBC</span></div>
                     </div>
                     <div class="ssos-card">
-                        <div><div class="ssos-card-target-lbl">Manpower Target</div><div class="ssos-card-target-val">100%</div></div>
+                        <div><div class="ssos-card-target-lbl">Manpower Target</div><div class="ssos-card-target-val" id="lblSsosManpowerTargetVal">100.0%</div></div>
                         <div class="ssos-card-divider"></div>
                         <div><div class="ssos-card-res-lbl">Manpower Result</div><div class="ssos-card-res-val" id="kpiSsosManpower">--</div></div>
                         <div><span class="ssos-status" id="statusSsosManpower">TBC</span></div>
                     </div>
                     <div class="ssos-card">
-                        <div><div class="ssos-card-target-lbl">Tool and Equipment Target</div><div class="ssos-card-target-val">100%</div></div>
+                        <div><div class="ssos-card-target-lbl">Tool and Equipment Target</div><div class="ssos-card-target-val" id="lblSsosToolsTargetVal">100.0%</div></div>
                         <div class="ssos-card-divider"></div>
                         <div><div class="ssos-card-res-lbl">Tool &amp; Equipment Result</div><div class="ssos-card-res-val" id="kpiSsosTools">--</div></div>
                         <div><span class="ssos-status" id="statusSsosTools">TBC</span></div>
@@ -507,6 +806,67 @@
                     </table>
                 </div>
             </div>
+
+            <!-- TAB 9: Admin KPI Target Setting -->
+            <div id="section-admin-setting" class="tab-section">
+                <div class="ssos-header-bar">
+                    <h3><i class="fas fa-sliders-h" style="color:var(--gwm-red);"></i> KPI Target Setting (Global Standard)</h3>
+                    <div class="ssos-period-badge">Admin Only</div>
+                </div>
+                <div class="admin-panel">
+                    <p style="margin-top:0; margin-bottom:20px; font-size:13px; color:var(--text-gray);">
+                        กำหนดค่าเป้าหมายกลาง (Global Target) สำหรับ KPI ที่ทุก Partner ใช้เกณฑ์เดียวกัน ระบบจะนำไปอัปเดตแถบสถานะ PASS/FAIL, Progress Bar และเส้นเป้าหมายบนกราฟทันที
+                        <br><em>*สำหรับ Target รายสาขา (เช่น Part Purchase) ระบบยังคงดึงจากไฟล์ที่อัปโหลดตามเดิม</em>
+                    </p>
+                    <div class="admin-target-grid">
+                        <div class="admin-field">
+                            <label for="cfgTargetCSI"><i class="fas fa-smile"></i> CSI Score Target</label>
+                            <div class="admin-field-input-row"><input type="number" id="cfgTargetCSI" min="0" max="100" step="0.5"><span>%</span></div>
+                            <div class="admin-field-hint">ใช้กับ Summary, เส้นเป้ากราฟ CSI และสีตัวเลขตารางรายเดือน</div>
+                        </div>
+                        <div class="admin-field">
+                            <label for="cfgTargetNPS"><i class="fas fa-heart"></i> NPS Score Target</label>
+                            <div class="admin-field-input-row"><input type="number" id="cfgTargetNPS" min="0" max="100" step="0.5"><span>%</span></div>
+                            <div class="admin-field-hint">ใช้ประเมินสถานะ PASS/FAIL บนหน้า Summary</div>
+                        </div>
+                        <div class="admin-field">
+                            <label for="cfgTargetBpCSI"><i class="fas fa-paint-roller"></i> BP CSI Score Target</label>
+                            <div class="admin-field-input-row"><input type="number" id="cfgTargetBpCSI" min="0" max="100" step="0.5"><span>%</span></div>
+                            <div class="admin-field-hint">ใช้กับ Summary, เส้นเป้ากราฟ BP CSI และสีตัวเลขตารางรายเดือน</div>
+                        </div>
+                        <div class="admin-field">
+                            <label for="cfgTargetBpNPS"><i class="fas fa-heart"></i> BP NPS Score Target</label>
+                            <div class="admin-field-input-row"><input type="number" id="cfgTargetBpNPS" min="0" max="100" step="0.5"><span>%</span></div>
+                            <div class="admin-field-hint">ใช้ประเมินสถานะ PASS/FAIL บนหน้า Summary</div>
+                        </div>
+                        <div class="admin-field">
+                            <label for="cfgTargetRetention"><i class="fas fa-user-check"></i> Retention Rate Target</label>
+                            <div class="admin-field-input-row"><input type="number" id="cfgTargetRetention" min="0" max="100" step="0.5"><span>%</span></div>
+                            <div class="admin-field-hint">เป้าหมายอัตราการกลับเข้าศูนย์บริการ (Retention LV3)</div>
+                        </div>
+                        <div class="admin-field">
+                            <label for="cfgTargetSsos"><i class="fas fa-clipboard-check"></i> SSOS Overall Target</label>
+                            <div class="admin-field-input-row"><input type="number" id="cfgTargetSsos" min="0" max="100" step="0.5"><span>%</span></div>
+                            <div class="admin-field-hint">เกณฑ์ผ่านคะแนนมาตรฐาน SSOS (ค่าเริ่มต้น 80%)</div>
+                        </div>
+                        <div class="admin-field">
+                            <label for="cfgTargetSsosManpower"><i class="fas fa-users-cog"></i> SSOS Manpower Target</label>
+                            <div class="admin-field-input-row"><input type="number" id="cfgTargetSsosManpower" min="0" max="100" step="0.5"><span>%</span></div>
+                            <div class="admin-field-hint">เกณฑ์ผ่านหัวข้อโครงสร้างองค์กรมาตรฐาน (ค่าเริ่มต้น 100%)</div>
+                        </div>
+                        <div class="admin-field">
+                            <label for="cfgTargetSsosTools"><i class="fas fa-tools"></i> SSOS Tool &amp; Equipment Target</label>
+                            <div class="admin-field-input-row"><input type="number" id="cfgTargetSsosTools" min="0" max="100" step="0.5"><span>%</span></div>
+                            <div class="admin-field-hint">เกณฑ์ผ่านหัวข้อเครื่องมือและอุปกรณ์ (ค่าเริ่มต้น 100%)</div>
+                        </div>
+                    </div>
+                    <div class="admin-actions">
+                        <button type="button" id="btnSaveGlobalTargets" class="export-btn" onclick="saveGlobalTargets()" style="padding: 10px 22px; font-size: 14px;"><i class="fas fa-cloud-upload-alt"></i> Save to Google Sheet</button>
+                        <button type="button" id="btnResetGlobalTargets" class="btn-secondary" onclick="resetGlobalTargets()"><i class="fas fa-undo"></i> Reset to Default</button>
+                        <span class="admin-save-status" id="adminSaveStatus"><i class="fas fa-check-circle"></i> บันทึกขึ้น Google Sheet เรียบร้อยแล้ว</span>
+                    </div>
+                </div>
+            </div>
         </main>
     </div>
 
@@ -533,6 +893,223 @@
         const QUARTER_MAP = { "January":"Q1","February":"Q1","March":"Q1","April":"Q2","May":"Q2","June":"Q2","July":"Q3","August":"Q3","September":"Q3","October":"Q4","November":"Q4","December":"Q4" };
         const MONTH_ORDER_MAP = { "January":1,"February":2,"March":3,"April":4,"May":5,"June":6,"July":7,"August":8,"September":9,"October":10,"November":11,"December":12 };
         window.availableMonths = [];
+
+        const DEFAULT_GLOBAL_TARGETS = {
+            csi: 97.0,
+            nps: 90.0,
+            bpCsi: 97.0,
+            bpNps: 90.0,
+            retention: 80.0,
+            ssos: 80.0,
+            ssosManpower: 100.0,
+            ssosTools: 100.0
+        };
+        const TARGET_STORAGE_KEY = 'gwm_global_kpi_targets_v1';
+        let globalTargets = loadGlobalTargets();
+
+        function normalizeTargets(obj) {
+            const clamp = (val, fallback) => {
+                const n = parseFloat(val);
+                return isNaN(n) ? fallback : Math.min(100, Math.max(0, n));
+            };
+            const src = obj || {};
+            return {
+                csi: clamp(src.csi, DEFAULT_GLOBAL_TARGETS.csi),
+                nps: clamp(src.nps, DEFAULT_GLOBAL_TARGETS.nps),
+                bpCsi: clamp(src.bpCsi, DEFAULT_GLOBAL_TARGETS.bpCsi),
+                bpNps: clamp(src.bpNps, DEFAULT_GLOBAL_TARGETS.bpNps),
+                retention: clamp(src.retention, DEFAULT_GLOBAL_TARGETS.retention),
+                ssos: clamp(src.ssos, DEFAULT_GLOBAL_TARGETS.ssos),
+                ssosManpower: clamp(src.ssosManpower, DEFAULT_GLOBAL_TARGETS.ssosManpower),
+                ssosTools: clamp(src.ssosTools, DEFAULT_GLOBAL_TARGETS.ssosTools)
+            };
+        }
+
+        function loadGlobalTargets() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(TARGET_STORAGE_KEY) || '{}');
+                return normalizeTargets(saved);
+            } catch (e) {
+                return { ...DEFAULT_GLOBAL_TARGETS };
+            }
+        }
+
+        async function fetchGlobalTargetsFromServer() {
+            try {
+                const res = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: "getTargets", token: authToken }),
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+                });
+                const json = await res.json();
+                if (json.status === "unauthorized") {
+                    if (!sessionExpiredHandled) { sessionExpiredHandled = true; hideLoading(); logout("เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่"); }
+                    return;
+                }
+                if (json.status === "success" && json.data && typeof json.data === 'object') {
+                    globalTargets = normalizeTargets(json.data);
+                    localStorage.setItem(TARGET_STORAGE_KEY, JSON.stringify(globalTargets));
+                }
+            } catch (e) {
+                console.warn('Could not load global targets from Google Sheet, using local fallback:', e);
+            }
+        }
+
+        function populateAdminTargetInputs() {
+            const map = {
+                cfgTargetCSI: globalTargets.csi,
+                cfgTargetNPS: globalTargets.nps,
+                cfgTargetBpCSI: globalTargets.bpCsi,
+                cfgTargetBpNPS: globalTargets.bpNps,
+                cfgTargetRetention: globalTargets.retention,
+                cfgTargetSsos: globalTargets.ssos,
+                cfgTargetSsosManpower: globalTargets.ssosManpower,
+                cfgTargetSsosTools: globalTargets.ssosTools
+            };
+            Object.keys(map).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = map[id];
+            });
+        }
+
+        function showAdminStatus(msg, isError = false) {
+            const st = document.getElementById('adminSaveStatus');
+            if (!st) return;
+            st.style.color = isError ? 'var(--gwm-red)' : 'var(--exec-green)';
+            st.innerHTML = (isError ? '<i class="fas fa-exclamation-triangle"></i> ' : '<i class="fas fa-check-circle"></i> ') + msg;
+            st.style.display = 'inline-flex';
+            clearTimeout(window._adminStatusTimer);
+            window._adminStatusTimer = setTimeout(() => { st.style.display = 'none'; }, 4500);
+        }
+
+        async function persistTargetsToServer(targetsObj, successMsg) {
+            const btnSave = document.getElementById('btnSaveGlobalTargets');
+            const btnReset = document.getElementById('btnResetGlobalTargets');
+            const origSaveHtml = btnSave ? btnSave.innerHTML : '';
+            if (btnSave) { btnSave.disabled = true; btnSave.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...'; }
+            if (btnReset) btnReset.disabled = true;
+
+            globalTargets = normalizeTargets(targetsObj);
+            localStorage.setItem(TARGET_STORAGE_KEY, JSON.stringify(globalTargets));
+            populateAdminTargetInputs();
+            updateDashboard();
+
+            try {
+                const res = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: "saveTargets", token: authToken, targets: globalTargets }),
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+                });
+                const json = await res.json();
+                if (json.status === "unauthorized") {
+                    logout("เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่");
+                    return;
+                }
+                if (json.status === "success") {
+                    showAdminStatus(successMsg, false);
+                } else {
+                    showAdminStatus(`บันทึกในเครื่องแล้ว แต่บันทึกลง Google Sheet ไม่สำเร็จ: ${json.message || 'กรุณาตรวจสอบโค้ด Apps Script'}`, true);
+                }
+            } catch (e) {
+                showAdminStatus('บันทึกในเครื่องแล้ว แต่เชื่อมต่อ Google Sheet ไม่สำเร็จ', true);
+            } finally {
+                if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = origSaveHtml; }
+                if (btnReset) btnReset.disabled = false;
+            }
+        }
+
+        async function saveGlobalTargets() {
+            if (!isAdmin) return;
+            const nextTargets = {
+                csi: document.getElementById('cfgTargetCSI').value,
+                nps: document.getElementById('cfgTargetNPS').value,
+                bpCsi: document.getElementById('cfgTargetBpCSI').value,
+                bpNps: document.getElementById('cfgTargetBpNPS').value,
+                retention: document.getElementById('cfgTargetRetention').value,
+                ssos: document.getElementById('cfgTargetSsos').value,
+                ssosManpower: document.getElementById('cfgTargetSsosManpower').value,
+                ssosTools: document.getElementById('cfgTargetSsosTools').value
+            };
+            await persistTargetsToServer(nextTargets, 'บันทึกขึ้น Google Sheet และอัปเดต Dashboard เรียบร้อยแล้ว');
+        }
+
+        async function resetGlobalTargets() {
+            if (!isAdmin) return;
+            await persistTargetsToServer({ ...DEFAULT_GLOBAL_TARGETS }, 'รีเซ็ตเป็นค่ามาตรฐานและบันทึกขึ้น Google Sheet เรียบร้อยแล้ว');
+        }
+
+        function updateSummaryKpiCard(valPct, targetPct, valId, badgeId, targetLblId, progId) {
+            const valEl = document.getElementById(valId);
+            const badgeEl = document.getElementById(badgeId);
+            const targetEl = document.getElementById(targetLblId);
+            const progEl = document.getElementById(progId);
+            if (targetEl) targetEl.textContent = `Target: ${targetPct.toFixed(1)}%`;
+
+            if (isNaN(valPct) || !isFinite(valPct)) {
+                if (valEl) valEl.textContent = '-';
+                if (badgeEl) { badgeEl.textContent = 'N/A'; badgeEl.className = 'kpi-pill neutral'; }
+                if (progEl) { progEl.style.width = '0%'; progEl.className = 'kpi-prog-fill'; }
+                return null;
+            }
+            const passed = valPct >= targetPct;
+            if (valEl) valEl.textContent = valPct.toFixed(1) + '%';
+            if (badgeEl) {
+                badgeEl.textContent = passed ? 'PASS' : 'BELOW';
+                badgeEl.className = 'kpi-pill ' + (passed ? 'pass' : 'fail');
+            }
+            if (progEl) {
+                const ratio = targetPct > 0 ? Math.min(100, Math.max(0, (valPct / targetPct) * 100)) : Math.min(100, Math.max(0, valPct));
+                progEl.style.width = ratio.toFixed(1) + '%';
+                progEl.className = 'kpi-prog-fill ' + (passed ? 'pass' : 'fail');
+            }
+            return passed;
+        }
+
+        function updateSummaryHero(resultsArr) {
+            const evaluated = resultsArr.filter(v => v !== null);
+            const passed = evaluated.filter(v => v === true).length;
+            const total = evaluated.length;
+
+            const countEl = document.getElementById('heroPassCount');
+            const barEl = document.getElementById('heroPassBar');
+            const titleEl = document.getElementById('heroHealthTitle');
+            const badgeEl = document.getElementById('heroHealthBadge');
+            const subEl = document.getElementById('heroHealthSub');
+
+            if (total === 0) {
+                countEl.textContent = '0 / 0';
+                barEl.style.width = '0%';
+                titleEl.textContent = 'No Data Available';
+                badgeEl.textContent = 'N/A';
+                badgeEl.className = 'hero-badge neutral';
+                subEl.textContent = 'ไม่พบข้อมูล KPI สำหรับตัวกรองที่เลือก';
+                return;
+            }
+            const pct = (passed / total) * 100;
+            countEl.textContent = `${passed} / ${total}`;
+            barEl.style.width = pct.toFixed(1) + '%';
+
+            if (pct >= 80) {
+                titleEl.textContent = 'Excellent Performance';
+                badgeEl.textContent = 'EXCELLENT';
+                badgeEl.className = 'hero-badge excellent';
+                barEl.style.background = '#2ECC71';
+                subEl.textContent = `ผ่านเป้าหมาย ${passed} จาก ${total} ตัวชี้วัดหลัก (${pct.toFixed(0)}%)`;
+            } else if (pct >= 50) {
+                titleEl.textContent = 'On Track';
+                badgeEl.textContent = 'ON TRACK';
+                badgeEl.className = 'hero-badge ontrack';
+                barEl.style.background = '#F39C12';
+                subEl.textContent = `ผ่านเป้าหมาย ${passed} จาก ${total} ตัวชี้วัดหลัก — มีบางรายการควรติดตามเพิ่มเติม`;
+            } else {
+                titleEl.textContent = 'Needs Attention';
+                badgeEl.textContent = 'ACTION REQUIRED';
+                badgeEl.className = 'hero-badge attention';
+                barEl.style.background = '#E74C3C';
+                subEl.textContent = `ผ่านเป้าหมาย ${passed} จาก ${total} ตัวชี้วัดหลัก — แนะนำตรวจสอบรายละเอียดในแต่ละแท็บ`;
+            }
+        }
+
 
         const d = new Date();
         const dateStr = d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'2-digit' }).replace(/ /g, '-');
@@ -607,6 +1184,7 @@
 
         function switchTab(tabId, event) {
             if (event) event.preventDefault();
+            if (tabId === 'admin-setting' && !isAdmin) return;
             document.querySelectorAll('.sidebar-menu li').forEach(li => li.classList.remove('active'));
             const activeLi = document.querySelector(`.sidebar-menu li[data-tab="${tabId}"]`);
             if (activeLi) activeLi.classList.add('active');
@@ -621,7 +1199,7 @@
                 'summary': 'Overall Summary', 'csi': 'CSI Report', 'bp-csi': 'BP CSI Report',
                 'part': 'Part Purchase Report', 'accessory': 'Accessory Purchase Report',
                 'repair': 'Repair Order Report', 'revenue': 'Revenue Report',
-                'retention': 'Retention Rate Report', 'ssos': 'SSOS Report'
+                'retention': 'Retention Rate Report', 'ssos': 'SSOS Report', 'admin-setting': 'KPI Target Setting'
             };
             document.getElementById('pageTitle').textContent = titles[tabId] || 'Report';
             if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
@@ -838,7 +1416,8 @@
                 fetchFromGAS('repair', 'roErrorMsg', 'ดึงข้อมูล Repair Order ไม่สำเร็จ').then(d => rawRepairData = d),
                 fetchFromGAS('retention', 'retentionErrorMsg', 'ดึงข้อมูล Retention ไม่สำเร็จ').then(d => rawRetentionData = d),
                 fetchRevenueData().then(d => rawRevenueData = d),
-                fetchFromGAS('ssos', 'ssosErrorMsg', 'ดึงข้อมูล SSOS ไม่สำเร็จ').then(d => rawSsosData = d)
+                fetchFromGAS('ssos', 'ssosErrorMsg', 'ดึงข้อมูล SSOS ไม่สำเร็จ').then(d => rawSsosData = d),
+                fetchGlobalTargetsFromServer()
             ]).then(() => {
                 if (sessionExpiredHandled) return;
                 hideLoading();
@@ -901,8 +1480,16 @@
             sortedYears.forEach(opt => yearDropdown.innerHTML += `<option value="${opt}">${opt}</option>`);
             yearDropdown.value = sortedYears[0];
 
-            if (!isAdmin) { storeDropdown.value = loggedInUser; storeDropdown.disabled = true; }
-            else { storeDropdown.disabled = false; }
+            const adminMenu = document.getElementById('adminSettingMenu');
+            if (!isAdmin) {
+                storeDropdown.value = loggedInUser;
+                storeDropdown.disabled = true;
+                if (adminMenu) adminMenu.classList.add('hidden');
+            } else {
+                storeDropdown.disabled = false;
+                if (adminMenu) adminMenu.classList.remove('hidden');
+                populateAdminTargetInputs();
+            }
 
             updateDashboard();
         }
@@ -954,9 +1541,10 @@
             // 1. Summary & CSI
             let globalSumData = applyGlobalFilters(rawSummaryData, COL_STORE, COL_MONTH, null, true, false);
             let localSumData = applyGlobalFilters(rawSummaryData, COL_STORE, COL_MONTH, null, false, false);
+            let heroChecks = [];
             let avgCSI = calculateAvg(localSumData, COL_CSI), avgNPS = calculateAvg(localSumData, COL_NPS);
-            document.getElementById('kpiSumCSI').textContent = isNaN(avgCSI) ? '-' : (avgCSI * 100).toFixed(1) + '%';
-            document.getElementById('kpiSumNPS').textContent = isNaN(avgNPS) ? '-' : (avgNPS * 100).toFixed(1) + '%';
+            heroChecks.push(updateSummaryKpiCard(isNaN(avgCSI) ? NaN : avgCSI * 100, globalTargets.csi, 'kpiSumCSI', 'badgeSumCSI', 'targetLblCSI', 'progSumCSI'));
+            heroChecks.push(updateSummaryKpiCard(isNaN(avgNPS) ? NaN : avgNPS * 100, globalTargets.nps, 'kpiSumNPS', 'badgeSumNPS', 'targetLblNPS', 'progSumNPS'));
             document.getElementById('kpiCSI').textContent = document.getElementById('kpiSumCSI').textContent;
             document.getElementById('kpiNPS').textContent = document.getElementById('kpiSumNPS').textContent;
             drawChart(localSumData, 'csiChart', csiChartInstance, inst => csiChartInstance = inst, '#900C3F', '#1A1A1A');
@@ -973,9 +1561,24 @@
             let pStoreKey = findColumnKey(rawPartData[0]||{}, ['store','สาขา','partner']);
             let pMonthKey = findColumnKey(rawPartData[0]||{}, ['month','เดือน']);
             let pPurchKey = findColumnKey(rawPartData[0]||{}, ['purchase','actual','amount','ยอด','ส่วน','SumAmount','sale','part']);
+            let pTargKey = findColumnKey(rawPartData[0]||{}, ['SumPart_Sale_target','target','เป้า','plan']);
             let partData = applyGlobalFilters(rawPartData, pStoreKey, pMonthKey, null, false, false);
             let partSum = partData.reduce((s, r) => (pMonthKey && !r[pMonthKey]) ? s : s + (parseFloat(r[pPurchKey]) || 0), 0);
+            let partTargSum = partData.reduce((s, r) => (pMonthKey && !r[pMonthKey]) ? s : s + (parseFloat(r[pTargKey]) || 0), 0);
             document.getElementById('kpiSumPart').textContent = (partSum/1000000).toFixed(2) + 'M';
+            const partAchPct = partTargSum > 0 ? (partSum / partTargSum) * 100 : NaN;
+            const bPart = document.getElementById('badgeSumPart'), tPart = document.getElementById('targetLblPart'), prPart = document.getElementById('progSumPart');
+            if (!isNaN(partAchPct)) {
+                const pPass = partAchPct >= 100;
+                heroChecks.push(pPass);
+                if (bPart) { bPart.textContent = pPass ? 'PASS' : 'BELOW'; bPart.className = 'kpi-pill ' + (pPass ? 'pass' : 'fail'); }
+                if (tPart) tPart.textContent = `Achieved: ${partAchPct.toFixed(1)}%`;
+                if (prPart) { prPart.style.width = Math.min(100, Math.max(0, partAchPct)).toFixed(1) + '%'; prPart.className = 'kpi-prog-fill ' + (pPass ? 'pass' : 'fail'); }
+            } else {
+                if (bPart) { bPart.textContent = 'N/A'; bPart.className = 'kpi-pill neutral'; }
+                if (tPart) tPart.textContent = 'No Target Uploaded';
+                if (prPart) { prPart.style.width = '0%'; prPart.className = 'kpi-prog-fill info'; }
+            }
             drawPartChart(partData);
 
             // 3. Acc Purchase
@@ -996,8 +1599,8 @@
             let bpScoreCol = findColumnKey(localBpData[0]||{}, ['TTL_BP_CSI_Score', 'BP_CSI_Score', 'CSI_Score', 'CSI']);
             let bpNpsCol = findColumnKey(localBpData[0]||{}, ['Q10_BP_score', 'Q10_score', 'Q10', 'NPS', '[Q10]']);
             let avgBpCsi = calculateAvg(localBpData, bpScoreCol), avgBpNps = calculateAvg(localBpData, bpNpsCol);
-            document.getElementById('kpiSumBpCSI').textContent = isNaN(avgBpCsi) ? '-' : (avgBpCsi * 100).toFixed(1) + '%';
-            document.getElementById('kpiSumBpNPS').textContent = isNaN(avgBpNps) ? '-' : (avgBpNps * 100).toFixed(1) + '%';
+            heroChecks.push(updateSummaryKpiCard(isNaN(avgBpCsi) ? NaN : avgBpCsi * 100, globalTargets.bpCsi, 'kpiSumBpCSI', 'badgeSumBpCSI', 'targetLblBpCSI', 'progSumBpCSI'));
+            heroChecks.push(updateSummaryKpiCard(isNaN(avgBpNps) ? NaN : avgBpNps * 100, globalTargets.bpNps, 'kpiSumBpNPS', 'badgeSumBpNPS', 'targetLblBpNPS', 'progSumBpNPS'));
             document.getElementById('kpiBpCSI').textContent = document.getElementById('kpiSumBpCSI').textContent;
             document.getElementById('kpiBpNPS').textContent = document.getElementById('kpiSumBpNPS').textContent;
             drawChart(localBpData, 'bpCsiChart', bpCsiChartInstance, inst => bpCsiChartInstance = inst, '#900C3F', '#1A1A1A', true);
@@ -1024,7 +1627,8 @@
             let lv3Col = findColumnKey(retentionNoTime[0]||{}, ['Retention_lv_3[Retention LV3]', 'Retention LV3', 'Retention']) || 'Retention_lv_3[Retention LV3]';
             let retTotal = 0, retYes = 0;
             retentionNoTime.forEach(r => { if (r[lv3Col]) { retTotal++; if (String(r[lv3Col]).trim().toLowerCase() === 'yes') retYes++; } });
-            document.getElementById('kpiSumRetention').textContent = retTotal > 0 ? ((retYes / retTotal) * 100).toFixed(1) + '%' : '-';
+            const retPct = retTotal > 0 ? (retYes / retTotal) * 100 : NaN;
+            heroChecks.push(updateSummaryKpiCard(retPct, globalTargets.retention, 'kpiSumRetention', 'badgeSumRetention', 'targetLblRetention', 'progSumRetention'));
             renderRetentionChart(retentionNoTime);
             let rawTableRet = filteredRet.filter(r => r[lv3Col] && String(r[lv3Col]).trim().toLowerCase() === 'no');
             currentFilteredRetData = rawTableRet;
@@ -1066,7 +1670,9 @@
                 const targetStore = norm(selStore);
                 ssosData = ssosData.filter(r => norm(r[ssosStoreKey] || r['Partner']) === targetStore);
             }
-            renderSsos(ssosData, selMonth, selQuarter, selYear);
+            const ssosPassed = renderSsos(ssosData, selMonth, selQuarter, selYear);
+            heroChecks.push(ssosPassed);
+            updateSummaryHero(heroChecks);
         }
 
         // ================= SSOS Render =================
@@ -1103,15 +1709,22 @@
             const btnExportSsos = document.getElementById('btnExportSsosExcel');
             currentSsosExportRows = [];
 
+            const lblT = document.getElementById('lblSsosTargetVal');
+            const lblM = document.getElementById('lblSsosManpowerTargetVal');
+            const lblE = document.getElementById('lblSsosToolsTargetVal');
+            if (lblT) lblT.textContent = globalTargets.ssos.toFixed(1) + '%';
+            if (lblM) lblM.textContent = globalTargets.ssosManpower.toFixed(1) + '%';
+            if (lblE) lblE.textContent = globalTargets.ssosTools.toFixed(1) + '%';
+
             if (!data || data.length === 0) {
-                setSsosCard('kpiSsosTotal', 'statusSsosTotal', NaN, 80);
-                setSsosCard('kpiSsosManpower', 'statusSsosManpower', NaN, 100);
-                setSsosCard('kpiSsosTools', 'statusSsosTools', NaN, 100);
+                setSsosCard('kpiSsosTotal', 'statusSsosTotal', NaN, globalTargets.ssos);
+                setSsosCard('kpiSsosManpower', 'statusSsosManpower', NaN, globalTargets.ssosManpower);
+                setSsosCard('kpiSsosTools', 'statusSsosTools', NaN, globalTargets.ssosTools);
                 document.getElementById('kpiSsosMobile').textContent = 'TBC';
-                document.getElementById('kpiSumSsos').textContent = '-';
+                updateSummaryKpiCard(NaN, globalTargets.ssos, 'kpiSumSsos', 'badgeSumSsos', 'targetLblSsos', 'progSumSsos');
                 tb.innerHTML = '<tr><td colspan="14" style="text-align:center;">ไม่มีข้อมูล SSOS</td></tr>';
                 if (btnExportSsos) btnExportSsos.disabled = true;
-                return;
+                return null;
             }
 
             const MONTH_IDX = { "January":0,"February":1,"March":2,"April":3,"May":4,"June":5,"July":6,"August":7,"September":8,"October":9,"November":10,"December":11 };
@@ -1160,10 +1773,10 @@
             const avgArr = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : NaN;
             const totalAvg = avgArr(kpiBuckets.total);
 
-            setSsosCard('kpiSsosTotal', 'statusSsosTotal', totalAvg, 80);
-            setSsosCard('kpiSsosManpower', 'statusSsosManpower', avgArr(kpiBuckets.manpower), 100);
-            setSsosCard('kpiSsosTools', 'statusSsosTools', avgArr(kpiBuckets.tools), 100);
-            document.getElementById('kpiSumSsos').textContent = isNaN(totalAvg) ? '-' : totalAvg.toFixed(1) + '%';
+            setSsosCard('kpiSsosTotal', 'statusSsosTotal', totalAvg, globalTargets.ssos);
+            setSsosCard('kpiSsosManpower', 'statusSsosManpower', avgArr(kpiBuckets.manpower), globalTargets.ssosManpower);
+            setSsosCard('kpiSsosTools', 'statusSsosTools', avgArr(kpiBuckets.tools), globalTargets.ssosTools);
+            const ssosPassed = updateSummaryKpiCard(totalAvg, globalTargets.ssos, 'kpiSumSsos', 'badgeSumSsos', 'targetLblSsos', 'progSumSsos');
 
             const mobileEl = document.getElementById('kpiSsosMobile');
             if (kpiBuckets.mobileText.length > 0) {
@@ -1196,6 +1809,7 @@
                 currentSsosExportRows.push(exportRow);
             });
             if (btnExportSsos) btnExportSsos.disabled = (currentSsosExportRows.length === 0);
+            return ssosPassed;
         }
 
         // ================= Revenue Render =================
@@ -1308,8 +1922,9 @@
                 data: {
                     labels: sorted,
                     datasets: [
-                        { type: 'line', label: 'NPS Score', data: sorted.map(m=>(agg[m].npsSum/agg[m].count)*100), borderColor: colorLine, backgroundColor: colorLine, borderWidth: 3, datalabels: { align: 'top', color: colorLine, font: { weight: 'bold' }, formatter: v => v ? v.toFixed(1) + '%' : '' } },
-                        { type: 'bar', label: 'CSI Score', data: sorted.map(m=>(agg[m].csiSum/agg[m].count)*100), backgroundColor: colorBar, borderRadius: 4, datalabels: { align: 'center', anchor: 'center', color: 'white', font: { weight: 'bold' }, formatter: v => v ? v.toFixed(1) + '%' : '' } }
+                        { type: 'line', label: `Target (${(isBp ? globalTargets.bpCsi : globalTargets.csi).toFixed(1)}%)`, data: sorted.map(() => (isBp ? globalTargets.bpCsi : globalTargets.csi)), borderColor: '#27AE60', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false, order: 0, datalabels: { display: false } },
+                        { type: 'line', label: 'NPS Score', data: sorted.map(m=>(agg[m].npsSum/agg[m].count)*100), borderColor: colorLine, backgroundColor: colorLine, borderWidth: 3, order: 1, datalabels: { align: 'top', color: colorLine, font: { weight: 'bold' }, formatter: v => v ? v.toFixed(1) + '%' : '' } },
+                        { type: 'bar', label: 'CSI Score', data: sorted.map(m=>(agg[m].csiSum/agg[m].count)*100), backgroundColor: colorBar, borderRadius: 4, order: 2, datalabels: { align: 'center', anchor: 'center', color: 'white', font: { weight: 'bold' }, formatter: v => v ? v.toFixed(1) + '%' : '' } }
                     ]
                 },
                 options: { responsive: true, maintainAspectRatio: false, onClick: function(e, el) { handleChartClick(e, el, this); }, scales: { y: { min: 0, max: 120, ticks: { callback: v => v + "%" } } } }
@@ -1458,10 +2073,10 @@
             XLSX.writeFile(wb, `${prefix}_${s}_${dateStr}.xlsx`);
         }
 
-        function colorScore(val) {
+        function colorScore(val, threshold = 97.0) {
             if (isNaN(val)) return '-';
             let p = val * 100;
-            return `<span class="${p >= 97.0 ? 'text-green' : 'text-red'}">${p.toFixed(1)}%</span>`;
+            return `<span class="${p >= threshold ? 'text-green' : 'text-red'}">${p.toFixed(1)}%</span>`;
         }
 
         function renderRankingAndDetails(globalData, localData, topId, botId, detId, sCol, mCol, cCol, nCol, qCols) {
@@ -1486,10 +2101,13 @@
             let sortedM = Object.keys(mAgg).sort((a,b) => mAgg[a].order - mAgg[b].order);
             let detTb = document.querySelector(`#${detId} tbody`);
             detTb.innerHTML = sortedM.length ? '' : `<tr><td colspan="${qCols.length + 3}" style="text-align:center;">ไม่มีข้อมูลสำหรับสาขานี้</td></tr>`;
+            const isBpTable = (detId === 'tableBpDetail');
+            const csiThreshold = isBpTable ? globalTargets.bpCsi : globalTargets.csi;
+            const npsThreshold = isBpTable ? globalTargets.bpNps : globalTargets.nps;
             sortedM.forEach(m => {
                 let dObj = mAgg[m], tr = `<tr><td>${m}</td>`;
-                dObj.q.forEach(q => tr += `<td>${colorScore(q/dObj.c)}</td>`);
-                detTb.innerHTML += tr + `<td><strong>${colorScore(dObj.csi/dObj.c)}</strong></td><td><strong>${colorScore(dObj.nps/dObj.c)}</strong></td></tr>`;
+                dObj.q.forEach(q => tr += `<td>${colorScore(q/dObj.c, csiThreshold)}</td>`);
+                detTb.innerHTML += tr + `<td><strong>${colorScore(dObj.csi/dObj.c, csiThreshold)}</strong></td><td><strong>${colorScore(dObj.nps/dObj.c, npsThreshold)}</strong></td></tr>`;
             });
         }
 

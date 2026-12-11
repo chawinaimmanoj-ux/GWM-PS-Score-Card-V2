@@ -550,7 +550,7 @@
                 <!-- Group 3: Operations & Standards -->
                 <div class="summary-group">
                     <div class="summary-group-header"><i class="fas fa-cogs"></i> Operations &amp; Standards</div>
-                    <div class="summary-grid-3">
+                    <div class="summary-grid-3" style="margin-bottom: 18px;">
                         <div class="kpi-card-v2" onclick="switchTab('repair')">
                             <div class="kpi-card-top">
                                 <div class="kpi-card-meta">
@@ -594,6 +594,38 @@
                                 <div class="kpi-card-target" id="targetLblSsos">Target: --%</div>
                             </div>
                             <div class="kpi-prog-track"><div class="kpi-prog-fill" id="progSumSsos"></div></div>
+                        </div>
+                    </div>
+
+                    <div class="summary-grid-3" style="grid-template-columns: repeat(2, 1fr);">
+                        <div class="kpi-card-v2" onclick="switchTab('ssos')">
+                            <div class="kpi-card-top">
+                                <div class="kpi-card-meta">
+                                    <div class="kpi-mini-icon info"><i class="fas fa-shuttle-van"></i></div>
+                                    <div class="kpi-card-name">Mobile Service / Courtesy Car</div>
+                                </div>
+                                <span class="kpi-pill neutral" id="badgeSumMobile">TBC</span>
+                            </div>
+                            <div class="kpi-card-value-row">
+                                <div class="kpi-card-val" id="kpiSumMobile">TBC</div>
+                                <div class="kpi-card-target" id="subLblSumMobile">SSOS Item 12</div>
+                            </div>
+                            <div class="kpi-prog-track"><div class="kpi-prog-fill" id="progSumMobile"></div></div>
+                        </div>
+
+                        <div class="kpi-card-v2" onclick="switchTab('ssos')">
+                            <div class="kpi-card-top">
+                                <div class="kpi-card-meta">
+                                    <div class="kpi-mini-icon warning"><i class="fas fa-warehouse"></i></div>
+                                    <div class="kpi-card-name">Safety Stock (Fast Moving)</div>
+                                </div>
+                                <span class="kpi-pill neutral" id="badgeSumSafety">TBC</span>
+                            </div>
+                            <div class="kpi-card-value-row">
+                                <div class="kpi-card-val" id="kpiSumSafety">TBC</div>
+                                <div class="kpi-card-target" id="subLblSumSafety">SSOS Item 11</div>
+                            </div>
+                            <div class="kpi-prog-track"><div class="kpi-prog-fill" id="progSumSafety"></div></div>
                         </div>
                     </div>
                 </div>
@@ -776,17 +808,13 @@
                         <div><div class="ssos-card-res-lbl">Tool &amp; Equipment Result</div><div class="ssos-card-res-val" id="kpiSsosTools">--</div></div>
                         <div><span class="ssos-status" id="statusSsosTools">TBC</span></div>
                     </div>
-                    <div class="ssos-card">
-                        <div style="margin: auto 0;">
-                            <div class="ssos-card-target-lbl">Mobile Service /<br>Courtesy Car</div>
-                            <div class="ssos-card-res-val" id="kpiSsosMobile" style="margin-top: 12px;">TBC</div>
-                        </div>
+                    <div class="ssos-card" style="justify-content: center; gap: 12px;">
+                        <div class="ssos-card-target-lbl">Mobile Service /<br>Courtesy Car</div>
+                        <div class="ssos-card-res-val" id="kpiSsosMobile" style="font-size: 28px; color: var(--text-gray);">TBC</div>
                     </div>
-                    <div class="ssos-card">
-                        <div style="margin: auto 0;">
-                            <div class="ssos-card-target-lbl">Safety Stock<br>(Fast Moving)</div>
-                            <div class="ssos-card-res-val" style="margin-top: 12px; color: var(--text-gray);">TBC</div>
-                        </div>
+                    <div class="ssos-card" style="justify-content: center; gap: 12px;">
+                        <div class="ssos-card-target-lbl">Safety Stock<br>(Fast Moving)</div>
+                        <div class="ssos-card-res-val" id="kpiSsosSafetyStock" style="font-size: 28px; color: var(--text-gray);">TBC</div>
                     </div>
                 </div>
                 <div class="table-wrapper">
@@ -1453,8 +1481,9 @@
                     const isTotal = r['[IsGrandTotalRowTotal]'] ?? r['IsGrandTotalRowTotal'];
                     if (isTotal === true || String(isTotal).toLowerCase() === 'true') return;
 
-                    let pVal = r['SSOS[Partner]'] || r['Partner'];
-                    let dVal = r['Date[Date]'] || r['Month'];
+                    let pVal = r['SSOS (2)[Partner]'] ?? r['SSOS[Partner]'] ?? r['Partner'];
+                    if (pVal && String(pVal).trim().toLowerCase() === 'average') return;
+                    let dVal = r['Date[Date]'] ?? r['Month'];
                     if (pVal) storeSet.add(pVal);
                     if (dVal) {
                         let m = formatMonthName(dVal); if (m) monthSet.add(m);
@@ -1655,23 +1684,30 @@
             }
             renderRevenue(revData);
 
-            // 8. SSOS Result (ใช้คอลัมน์จาก Power BI โดยตรง + ตัดแถว Grand Total)
+            // 8. SSOS Result (ใช้คอลัมน์ SSOS (2)[No.], SSOS (2)[Topic], Date[Date], SSOS (2)[Partner], SSOS (2)[Score])
             let ssosClean = rawSsosData.filter(r => {
                 const isTotal = r['[IsGrandTotalRowTotal]'] ?? r['IsGrandTotalRowTotal'];
-                return isTotal !== true && String(isTotal).toLowerCase() !== 'true';
+                if (isTotal === true || String(isTotal).toLowerCase() === 'true') return false;
+                const pName = String(r['SSOS (2)[Partner]'] ?? r['SSOS[Partner]'] ?? r['Partner'] ?? '').trim().toLowerCase();
+                if (pName === 'average') return false;
+                return true;
             });
 
-            let ssosStoreKey = 'SSOS[Partner]';
+            let ssosStoreKey = 'SSOS (2)[Partner]';
             let ssosMonthKey = 'Date[Date]';
 
             let ssosData = applyGlobalFilters(ssosClean, ssosStoreKey, ssosMonthKey, ssosMonthKey, true, false);
             if (selStore) {
                 const norm = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
                 const targetStore = norm(selStore);
-                ssosData = ssosData.filter(r => norm(r[ssosStoreKey] || r['Partner']) === targetStore);
+                ssosData = ssosData.filter(r => norm(r['SSOS (2)[Partner]'] ?? r['SSOS[Partner]'] ?? r['Partner'] ?? '') === targetStore);
             }
-            const ssosPassed = renderSsos(ssosData, selMonth, selQuarter, selYear);
-            heroChecks.push(ssosPassed);
+            const ssosResults = renderSsos(ssosData, selMonth, selQuarter, selYear);
+            if (ssosResults && typeof ssosResults === 'object') {
+                heroChecks.push(ssosResults.ssosPassed, ssosResults.mobilePassed, ssosResults.safetyPassed);
+            } else {
+                heroChecks.push(ssosResults);
+            }
             updateSummaryHero(heroChecks);
         }
 
@@ -1698,6 +1734,46 @@
             }
         }
 
+        function formatSsosPassFail(val) {
+            if (val === null || val === undefined || val === '') return '';
+            const raw = String(val).trim();
+            if (!raw || /^#(N\/A|DIV\/0!|VALUE!|REF!|NAME\?)$/i.test(raw)) return '';
+            const low = raw.toLowerCase();
+            if (low === 'passed' || low === 'pass' || low === 'true' || low === 'yes') return 'Passed';
+            if (low === 'failed' || low === 'fail' || low === 'false' || low === 'no') return 'Failed';
+            const num = parseFloat(raw.replace('%', ''));
+            if (!isNaN(num)) {
+                return num > 0 ? 'Passed' : 'Failed';
+            }
+            return raw;
+        }
+
+        function formatSsosText(val) {
+            if (val === null || val === undefined || val === '') return '';
+            const raw = String(val).trim();
+            if (!raw || /^#(N\/A|DIV\/0!|VALUE!|REF!|NAME\?)$/i.test(raw)) return '';
+            return raw;
+        }
+
+        function getSsosCol(row, candidates) {
+            if (!row) return undefined;
+            for (let i = 0; i < candidates.length; i++) {
+                const k = candidates[i];
+                if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== '') {
+                    return row[k];
+                }
+            }
+            const keys = Object.keys(row);
+            for (let i = 0; i < candidates.length; i++) {
+                const normTarget = extractColumnName(candidates[i]);
+                const foundKey = keys.find(k => extractColumnName(k) === normTarget);
+                if (foundKey && row[foundKey] !== undefined && row[foundKey] !== null && String(row[foundKey]).trim() !== '') {
+                    return row[foundKey];
+                }
+            }
+            return undefined;
+        }
+
         function renderSsos(data, selMonth, selQuarter, selYear) {
             let periodText = selMonth ? selMonth : (selQuarter ? selQuarter : 'All Months');
             if (selYear) periodText += ' ' + selYear;
@@ -1716,57 +1792,138 @@
             if (lblM) lblM.textContent = globalTargets.ssosManpower.toFixed(1) + '%';
             if (lblE) lblE.textContent = globalTargets.ssosTools.toFixed(1) + '%';
 
+            const updatePassFailSummaryAndCard = (list, ssosValId, ssosStatusId, sumValId, sumBadgeId, sumSubId, sumProgId, defaultSub) => {
+                const sValEl = document.getElementById(ssosValId);
+                const sStEl = document.getElementById(ssosStatusId);
+                const sumValEl = document.getElementById(sumValId);
+                const sumBadgeEl = document.getElementById(sumBadgeId);
+                const sumSubEl = document.getElementById(sumSubId);
+                const sumProgEl = document.getElementById(sumProgId);
+
+                if (!list || list.length === 0) {
+                    if (sValEl) { sValEl.textContent = 'TBC'; sValEl.style.color = 'var(--text-gray)'; }
+                    if (sStEl) { sStEl.textContent = 'TBC'; sStEl.className = 'ssos-status'; }
+                    if (sumValEl) sumValEl.textContent = 'TBC';
+                    if (sumBadgeEl) { sumBadgeEl.textContent = 'TBC'; sumBadgeEl.className = 'kpi-pill neutral'; }
+                    if (sumSubEl) sumSubEl.textContent = defaultSub;
+                    if (sumProgEl) { sumProgEl.style.width = '0%'; sumProgEl.className = 'kpi-prog-fill'; }
+                    return null;
+                }
+
+                const selStore = document.getElementById('storeFilter').value;
+                const passedCount = list.filter(x => x.text.toLowerCase() === 'passed').length;
+                const totalCount = list.length;
+
+                if (selStore || totalCount === 1) {
+                    const latest = list.slice().sort((a, b) => a.mIdx - b.mIdx)[list.length - 1].text;
+                    const low = latest.toLowerCase();
+                    const isPass = (low === 'passed');
+                    const isFail = (low === 'failed');
+                    if (sValEl) {
+                        sValEl.textContent = latest;
+                        sValEl.style.color = isPass ? 'var(--exec-green)' : (isFail ? 'var(--gwm-red)' : 'var(--gwm-dark)');
+                    }
+                    if (sStEl) {
+                        sStEl.textContent = isPass ? 'PASS' : (isFail ? 'FAIL' : latest);
+                        sStEl.className = 'ssos-status ' + (isPass ? 'pass' : (isFail ? 'fail' : ''));
+                    }
+                    if (sumValEl) sumValEl.textContent = latest;
+                    if (sumBadgeEl) {
+                        sumBadgeEl.textContent = isPass ? 'PASS' : (isFail ? 'FAIL' : latest);
+                        sumBadgeEl.className = 'kpi-pill ' + (isPass ? 'pass' : (isFail ? 'fail' : 'neutral'));
+                    }
+                    if (sumSubEl) sumSubEl.textContent = defaultSub;
+                    if (sumProgEl) {
+                        sumProgEl.style.width = isPass ? '100%' : '20%';
+                        sumProgEl.className = 'kpi-prog-fill ' + (isPass ? 'pass' : 'fail');
+                    }
+                    if (isPass) return true;
+                    if (isFail) return false;
+                    return null;
+                } else {
+                    const passPct = (passedCount / totalCount) * 100;
+                    const isAllPass = (passedCount === totalCount);
+                    if (sValEl) { sValEl.textContent = passPct.toFixed(1) + '%'; sValEl.style.color = isAllPass ? 'var(--exec-green)' : 'var(--gwm-red)'; }
+                    if (sStEl) { sStEl.textContent = `${passedCount}/${totalCount} Passed`; sStEl.className = 'ssos-status ' + (isAllPass ? 'pass' : 'fail'); }
+                    if (sumValEl) sumValEl.textContent = passPct.toFixed(1) + '%';
+                    if (sumBadgeEl) { sumBadgeEl.textContent = `${passedCount}/${totalCount} Passed`; sumBadgeEl.className = 'kpi-pill ' + (isAllPass ? 'pass' : 'fail'); }
+                    if (sumSubEl) sumSubEl.textContent = `${defaultSub} (All Partners)`;
+                    if (sumProgEl) { sumProgEl.style.width = passPct.toFixed(1) + '%'; sumProgEl.className = 'kpi-prog-fill ' + (isAllPass ? 'pass' : 'fail'); }
+                    return isAllPass;
+                }
+            };
+
             if (!data || data.length === 0) {
                 setSsosCard('kpiSsosTotal', 'statusSsosTotal', NaN, globalTargets.ssos);
                 setSsosCard('kpiSsosManpower', 'statusSsosManpower', NaN, globalTargets.ssosManpower);
                 setSsosCard('kpiSsosTools', 'statusSsosTools', NaN, globalTargets.ssosTools);
-                document.getElementById('kpiSsosMobile').textContent = 'TBC';
                 updateSummaryKpiCard(NaN, globalTargets.ssos, 'kpiSumSsos', 'badgeSumSsos', 'targetLblSsos', 'progSumSsos');
+                updatePassFailSummaryAndCard([], 'kpiSsosMobile', 'statusSsosMobile', 'kpiSumMobile', 'badgeSumMobile', 'subLblSumMobile', 'progSumMobile', 'SSOS Item 12');
+                updatePassFailSummaryAndCard([], 'kpiSsosSafetyStock', 'statusSsosSafetyStock', 'kpiSumSafety', 'badgeSumSafety', 'subLblSumSafety', 'progSumSafety', 'SSOS Item 11');
                 tb.innerHTML = '<tr><td colspan="14" style="text-align:center;">ไม่มีข้อมูล SSOS</td></tr>';
                 if (btnExportSsos) btnExportSsos.disabled = true;
-                return null;
+                return { ssosPassed: null, mobilePassed: null, safetyPassed: null };
             }
 
             const MONTH_IDX = { "January":0,"February":1,"March":2,"April":3,"May":4,"June":5,"July":6,"August":7,"September":8,"October":9,"November":10,"December":11 };
 
-            let topicMap = {}, kpiBuckets = { total: [], manpower: [], tools: [], mobileNum: [], mobileText: [] };
+            let topicMap = {};
+            let kpiBuckets = { total: [], manpower: [], tools: [], mobileStatus: [], safetyStatus: [] };
 
             data.forEach(r => {
-                const topic = String(r['SSOS[Topic]'] || r['Topic'] || '').trim();
+                const topic = String(getSsosCol(r, ['SSOS (2)[Topic]', 'SSOS[Topic]', 'Topic']) ?? '').trim();
                 if (!topic) return;
 
-                const rawScore = (r['[AverageScore]'] !== undefined) ? r['[AverageScore]'] : r['Column1'];
-                const score = parseSsosPercent(rawScore);
-                const rawText = (rawScore !== null && rawScore !== undefined) ? String(rawScore).trim() : '';
-                const textScore = /^#(N\/A|DIV\/0!|VALUE!|REF!|NAME\?)$/i.test(rawText) ? '' : rawText;
+                const tLow = topic.toLowerCase();
+                const rawNo = getSsosCol(r, ['SSOS (2)[No.]', 'SSOS[No.]', 'No.']);
+                const noVal = (rawNo !== undefined && rawNo !== null && String(rawNo).trim() !== '') ? String(rawNo).trim() : '';
+                const noNum = parseFloat(noVal);
+                const isSafetyTopic = tLow.includes('safety stock') || tLow.includes('fast moving') || (Math.floor(noNum) === 11 && !tLow.includes('mobile service'));
+                const isMobileTopic = tLow.includes('mobile service') || tLow.includes('courtesy') || (Math.floor(noNum) === 12 && !tLow.includes('safety stock'));
+                const isTextItem = (!isNaN(noNum) && noNum >= 11) || isMobileTopic || isSafetyTopic;
 
-                const dateVal = r['Date[Date]'] || r['Month'];
+                const dateVal = getSsosCol(r, ['Date[Date]', 'Month', 'Date']);
                 const mIdx = MONTH_IDX[formatMonthName(dateVal)];
 
-                const rawNo = (r['SSOS[No.]'] !== undefined) ? r['SSOS[No.]'] : r['No.'];
-                const noVal = (rawNo !== null && rawNo !== undefined && rawNo !== '') ? String(rawNo).trim() : '';
-
-                if (!topicMap[topic]) {
-                    topicMap[topic] = { no: noVal, topic: topic, months: Array.from({ length: 12 }, () => ({ sum: 0, count: 0, text: '' })) };
+                const mapKey = (noVal ? noVal + '||' : '') + topic;
+                if (!topicMap[mapKey]) {
+                    topicMap[mapKey] = {
+                        no: noVal,
+                        topic: topic,
+                        isTextItem: isTextItem,
+                        months: Array.from({ length: 12 }, () => ({ sum: 0, count: 0, text: '', passCount: 0, pfTotal: 0 }))
+                    };
                 }
 
-                if (mIdx !== undefined) {
-                    if (!isNaN(score)) {
-                        topicMap[topic].months[mIdx].sum += score;
-                        topicMap[topic].months[mIdx].count += 1;
-                    } else if (textScore) {
-                        topicMap[topic].months[mIdx].text = textScore;
+                const rawScore = getSsosCol(r, ['SSOS (2)[Score]', 'SSOS[Score]', '[AverageScore]', 'Column1']);
+
+                if (isTextItem) {
+                    // ข้อ 11 - 12: แสดงเป็น text จาก SSOS (2)[Score]
+                    const txtVal = formatSsosText(rawScore);
+                    if (txtVal) {
+                        if (mIdx !== undefined) {
+                            topicMap[mapKey].months[mIdx].text = txtVal;
+                            topicMap[mapKey].months[mIdx].pfTotal += 1;
+                            if (txtVal.toLowerCase() === 'passed') topicMap[mapKey].months[mIdx].passCount += 1;
+                        }
+                        if (isSafetyTopic) {
+                            kpiBuckets.safetyStatus.push({ mIdx: mIdx ?? -1, text: txtVal });
+                        } else if (isMobileTopic) {
+                            kpiBuckets.mobileStatus.push({ mIdx: mIdx ?? -1, text: txtVal });
+                        }
                     }
-                }
-
-                const tLow = topic.toLowerCase();
-                if (!isNaN(score)) {
-                    if (tLow.includes('สรุปผลคะแนนมาตรฐาน ssos')) kpiBuckets.total.push(score);
-                    else if (tLow.includes('โครงสร้างองค์กรมาตรฐาน') || tLow.includes('service organization')) kpiBuckets.manpower.push(score);
-                    else if (tLow.includes('การจัดการเครื่องมือ') || tLow.includes('tools and equipment')) kpiBuckets.tools.push(score);
-                    else if (tLow.includes('mobile service and courtesy')) kpiBuckets.mobileNum.push(score);
-                } else if (textScore && tLow.includes('mobile service and courtesy')) {
-                    kpiBuckets.mobileText.push(textScore);
+                } else {
+                    // ข้อ 1 - 10: แสดงเป็น % จาก SSOS (2)[Score]
+                    const score = parseSsosPercent(rawScore);
+                    if (!isNaN(score)) {
+                        if (mIdx !== undefined) {
+                            topicMap[mapKey].months[mIdx].sum += score;
+                            topicMap[mapKey].months[mIdx].count += 1;
+                        }
+                        if (Math.floor(noNum) === 10 || tLow.includes('สรุปผลคะแนนมาตรฐาน ssos')) kpiBuckets.total.push(score);
+                        else if (Math.floor(noNum) === 1 || tLow.includes('โครงสร้างองค์กรมาตรฐาน') || tLow.includes('service organization')) kpiBuckets.manpower.push(score);
+                        else if (Math.floor(noNum) === 2 || tLow.includes('การจัดการเครื่องมือ') || tLow.includes('tools and equipment')) kpiBuckets.tools.push(score);
+                    }
                 }
             });
 
@@ -1778,38 +1935,51 @@
             setSsosCard('kpiSsosTools', 'statusSsosTools', avgArr(kpiBuckets.tools), globalTargets.ssosTools);
             const ssosPassed = updateSummaryKpiCard(totalAvg, globalTargets.ssos, 'kpiSumSsos', 'badgeSumSsos', 'targetLblSsos', 'progSumSsos');
 
-            const mobileEl = document.getElementById('kpiSsosMobile');
-            if (kpiBuckets.mobileText.length > 0) {
-                mobileEl.textContent = kpiBuckets.mobileText[kpiBuckets.mobileText.length - 1];
-            } else {
-                const mobileAvg = avgArr(kpiBuckets.mobileNum);
-                mobileEl.textContent = isNaN(mobileAvg) ? 'TBC' : mobileAvg.toFixed(1) + '%';
-            }
+            const mobilePassed = updatePassFailSummaryAndCard(kpiBuckets.mobileStatus, 'kpiSsosMobile', 'statusSsosMobile', 'kpiSumMobile', 'badgeSumMobile', 'subLblSumMobile', 'progSumMobile', 'SSOS Item 12');
+            const safetyPassed = updatePassFailSummaryAndCard(kpiBuckets.safetyStatus, 'kpiSsosSafetyStock', 'statusSsosSafetyStock', 'kpiSumSafety', 'badgeSumSafety', 'subLblSumSafety', 'progSumSafety', 'SSOS Item 11');
 
             let rows = Object.values(topicMap).sort((a, b) => {
                 let na = parseFloat(a.no), nb = parseFloat(b.no);
                 return (!isNaN(na) && !isNaN(nb)) ? na - nb : 0;
             });
 
+            const selStore = document.getElementById('storeFilter').value;
             const MONTH_COLS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
             rows.forEach((item, idx) => {
-                const isSum = item.topic.toLowerCase().includes('สรุปผลคะแนนมาตรฐาน ssos');
+                const isSum = (parseFloat(item.no) === 10) || item.topic.toLowerCase().includes('สรุปผลคะแนนมาตรฐาน ssos');
                 const displayNo = item.no || (idx + 1);
                 let tr = `<tr class="${isSum ? 'ssos-row-summary' : ''}"><td style="text-align:center;">${displayNo}</td><td style="text-align:left;">${item.topic}</td>`;
                 let exportRow = { 'No.': displayNo, 'Topic': item.topic };
                 for (let i = 0; i < 12; i++) {
                     const cell = item.months[i];
                     let cellText = '-';
-                    if (cell.count > 0) cellText = (cell.sum / cell.count).toFixed(1) + '%';
-                    else if (cell.text) cellText = cell.text;
-                    tr += `<td>${cellText}</td>`;
+                    let cellHtml = '-';
+                    if (item.isTextItem) {
+                        if (cell.pfTotal > 0) {
+                            if (selStore || cell.pfTotal === 1) {
+                                cellText = cell.text;
+                                const low = cell.text.toLowerCase();
+                                if (low === 'passed') cellHtml = `<span class="text-green">${cell.text}</span>`;
+                                else if (low === 'failed') cellHtml = `<span class="text-red">${cell.text}</span>`;
+                                else cellHtml = cell.text;
+                            } else {
+                                const pct = ((cell.passCount / cell.pfTotal) * 100).toFixed(1) + '%';
+                                cellText = `${pct} (${cell.passCount}/${cell.pfTotal})`;
+                                cellHtml = `<span class="${cell.passCount === cell.pfTotal ? 'text-green' : 'text-red'}">${pct}</span>`;
+                            }
+                        }
+                    } else if (cell.count > 0) {
+                        cellText = (cell.sum / cell.count).toFixed(1) + '%';
+                        cellHtml = cellText;
+                    }
+                    tr += `<td>${cellHtml}</td>`;
                     exportRow[MONTH_COLS[i]] = cellText;
                 }
                 tb.innerHTML += tr + '</tr>';
                 currentSsosExportRows.push(exportRow);
             });
             if (btnExportSsos) btnExportSsos.disabled = (currentSsosExportRows.length === 0);
-            return ssosPassed;
+            return { ssosPassed, mobilePassed, safetyPassed };
         }
 
         // ================= Revenue Render =================

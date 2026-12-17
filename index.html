@@ -1769,7 +1769,7 @@
         }
 
         function updateDashboard() {
-            const selStore = document.getElementById('storeFilter').value;
+            const selStore = (!isAdmin && loggedInUser) ? loggedInUser : document.getElementById('storeFilter').value;
             const selMonth = document.getElementById('monthFilter').value;
             const selQuarter = document.getElementById('quarterFilter').value;
             const selYear = document.getElementById('yearFilter').value;
@@ -2948,7 +2948,7 @@
                     const mNo = MONTH_ORDER_MAP[mNorm] || parseInt(getVal(r, 'MonthNo')) || 0;
                     const yStr = yRaw !== '' && yRaw !== null && yRaw !== undefined ? String(parseInt(yRaw, 10) || yRaw).trim() : '';
                     const mStr = mNo > 0 ? String(mNo).padStart(2, '0') : '01';
-                    const storeName = String(r['PS information[PS Store]'] || r['CKD_detail[Store_name]'] || getVal(r, 'PS Store') || getVal(r, 'Store_name') || '').trim();
+                    const storeName = String(r['PS information[PS Store]'] || r['PS_Information[PS_Store]'] || r['CKD_detail[Store_name]'] || getVal(r, 'PS Store') || getVal(r, 'Store_name') || getVal(r, 'Store') || '').trim();
                     const partNo = String(r['CKD_detail[Part_number]'] || getVal(r, 'Part_number') || '').trim();
                     const partName = String(r['Part_information[Part_name]'] || getVal(r, 'Part_name') || partNo || '').trim();
                     const qty = parseFloat(r['[SumPart_quantity]'] ?? getVal(r, 'SumPart_quantity')) || 0;
@@ -2993,12 +2993,24 @@
         }
 
         function renderAccDetailAnalytics(applyGlobalFiltersFn) {
-            const selStore = document.getElementById('storeFilter').value;
+            const selStore = (!isAdmin && loggedInUser) ? loggedInUser : document.getElementById('storeFilter').value;
             const selModel = (document.getElementById('accModelFilter') || {}).value || '';
 
             const globalFiltered = applyGlobalFiltersFn(rawAccDetailData, '_accStore', '_accMonth', '_accDate', true, false);
-            const storeFiltered = applyGlobalFiltersFn(rawAccDetailData, '_accStore', '_accMonth', '_accDate', false, false);
+            let storeFiltered = applyGlobalFiltersFn(rawAccDetailData, '_accStore', '_accMonth', '_accDate', false, false);
+            if (selStore) {
+                const normS = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                const targetS = normS(selStore);
+                storeFiltered = storeFiltered.filter(r => normS(r._accStore) === targetS);
+            }
             const modelAndStoreFiltered = selModel ? storeFiltered.filter(r => r._accModel === selModel) : storeFiltered;
+
+            const hintEl = document.getElementById('accDetailStatusHint');
+            if (hintEl) {
+                hintEl.textContent = selStore
+                    ? `แสดงข้อมูล ${modelAndStoreFiltered.length.toLocaleString()} รายการ (สาขา ${selStore})`
+                    : `แสดงข้อมูล ${modelAndStoreFiltered.length.toLocaleString()} รายการ (All Partners)`;
+            }
 
             // 1. Update KPI Cards (Qty & Active SKUs)
             const totalQty = modelAndStoreFiltered.reduce((s, r) => s + r._accQty, 0);

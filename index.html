@@ -710,12 +710,15 @@
 
             <!-- TAB 4: Accessory purchase -->
             <div id="section-accessory" class="tab-section">
-                <div class="kpi-container">
-                    <div class="kpi-box"><div class="kpi-icon warning"><i class="fas fa-gem"></i></div><div class="kpi-content"><div class="kpi-title">Total Purchase</div><div class="kpi-val-warning" id="kpiAccPurchase">--</div></div></div>
+                <div class="kpi-container" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
+                    <div class="kpi-box"><div class="kpi-icon warning"><i class="fas fa-gem"></i></div><div class="kpi-content"><div class="kpi-title">Total Purchase (THB)</div><div class="kpi-val-warning" id="kpiAccPurchase">--</div></div></div>
+                    <div class="kpi-box"><div class="kpi-icon info"><i class="fas fa-cubes"></i></div><div class="kpi-content"><div class="kpi-title">Total Quantity (Pcs)</div><div class="kpi-val-info" id="kpiAccDetailQty">--</div></div></div>
+                    <div class="kpi-box"><div class="kpi-icon success"><i class="fas fa-tags"></i></div><div class="kpi-content"><div class="kpi-title">Active SKUs Ordered</div><div class="kpi-val-success" id="kpiAccDetailSkus">--</div></div></div>
+                    <div class="kpi-box"><div class="kpi-icon primary"><i class="fas fa-chart-line"></i></div><div class="kpi-content"><div class="kpi-title">Avg. Acc / RO (THB)</div><div class="kpi-val-primary" id="kpiAccPerRO">--</div></div></div>
                 </div>
                 <div id="accErrorMsg" class="error-banner"></div>
-                <div class="chart-container" style="height: 400px; margin-bottom: 24px;"><canvas id="accPurchaseChart"></canvas></div>
-                <div class="table-wrapper">
+                <div class="chart-container" style="height: 380px; margin-bottom: 24px;"><canvas id="accPurchaseChart"></canvas></div>
+                <div class="table-wrapper" style="margin-bottom: 30px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
                         <h3 style="margin:0;">Accessory Purchase Monthly Breakdown</h3>
                         <button id="btnExportAccExcel" class="export-btn" onclick="exportAccToExcel()" disabled><i class="fas fa-file-excel"></i> Export Excel</button>
@@ -729,6 +732,115 @@
                         </thead>
                         <tbody></tbody>
                     </table>
+                </div>
+
+                <!-- Accessory Sale Detail Analytics (Lazy Loaded on Tab Open) -->
+                <div style="margin-top: 32px; padding-top: 28px; border-top: 2px dashed var(--border-color);">
+                    <div class="ssos-header-bar" style="margin-bottom: 20px;">
+                        <div>
+                            <h3 style="margin:0;"><i class="fas fa-lightbulb" style="color:var(--exec-orange);"></i> Accessory Sales Intelligence (By Model &amp; Item)</h3>
+                            <div style="font-size:12px; color:var(--text-gray); margin-top:4px;" id="accDetailStatusHint">ข้อมูลเชิงลึกจะโหลดอัตโนมัติเมื่อเปิดหน้านี้ (Delay Download)</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <div class="filter-group" style="gap:6px;">
+                                <label for="accModelFilter" style="font-size:12px;"><i class="fas fa-car"></i> Model:</label>
+                                <select id="accModelFilter" onchange="onAccModelFilterChange()" style="min-width: 150px; padding: 6px 10px;">
+                                    <option value="">-- All Models --</option>
+                                </select>
+                            </div>
+                            <button type="button" id="btnReloadAccDetail" class="btn-secondary" onclick="loadAccDetail(true)" style="padding: 7px 14px; font-size: 13px;"><i class="fas fa-sync-alt"></i> Refresh</button>
+                        </div>
+                    </div>
+                    <div id="accDetailErrorMsg" class="error-banner"></div>
+
+                    <!-- Model Breakdown: Chart + Summary Table -->
+                    <div class="retention-charts" style="margin-bottom: 24px;">
+                        <div class="chart-container" style="height: 390px; margin-bottom: 0;">
+                            <h3 class="rev-chart-title">Sales by Model / Category (THB)</h3>
+                            <div style="position: relative; height: calc(100% - 28px); width: 100%;"><canvas id="accModelChart"></canvas></div>
+                        </div>
+                        <div class="table-wrapper" style="max-height: 390px; overflow-y: auto;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                                <h3 style="margin:0;">Sales Breakdown by Model</h3>
+                                <button id="btnExportAccModelExcel" class="export-btn" onclick="exportAccModelToExcel()" disabled style="padding: 6px 12px; font-size: 12px;"><i class="fas fa-file-excel"></i> Export</button>
+                            </div>
+                            <table class="summary-table" id="tableAccModelSummary">
+                                <thead>
+                                    <tr>
+                                        <th>Model / Category</th>
+                                        <th>SKUs</th>
+                                        <th>Qty</th>
+                                        <th>Amount (THB)</th>
+                                        <th>% Share</th>
+                                    </tr>
+                                </thead>
+                                <tbody><tr><td colspan="5" style="text-align:center;">กำลังรอโหลดข้อมูล...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Top Selling Items + Opportunity / Growth Insights -->
+                    <div class="retention-charts" style="margin-bottom: 24px;">
+                        <div class="table-wrapper" style="max-height: 430px; overflow-y: auto;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                                <h3 style="margin:0;"><i class="fas fa-trophy" style="color:#F39C12;"></i> Top 15 Best-Selling Items</h3>
+                                <button id="btnExportAccTopItemsExcel" class="export-btn" onclick="exportAccTopItemsToExcel()" disabled style="padding: 6px 12px; font-size: 12px;"><i class="fas fa-file-excel"></i> Export</button>
+                            </div>
+                            <table class="summary-table" id="tableAccTopItems">
+                                <thead>
+                                    <tr>
+                                        <th style="width:36px;">#</th>
+                                        <th>Part Name / Number</th>
+                                        <th>Model</th>
+                                        <th>Qty</th>
+                                        <th>Amount (THB)</th>
+                                    </tr>
+                                </thead>
+                                <tbody><tr><td colspan="5" style="text-align:center;">กำลังรอโหลดข้อมูล...</td></tr></tbody>
+                            </table>
+                        </div>
+
+                        <div class="table-wrapper" style="max-height: 430px; overflow-y: auto;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                                <h3 style="margin:0;" id="accInsightTitle"><i class="fas fa-bullseye" style="color:var(--gwm-red);"></i> Growth Opportunity</h3>
+                                <span class="kpi-pill neutral" id="accInsightBadge">Sales Driver</span>
+                            </div>
+                            <div style="font-size:12px; color:var(--text-gray); margin-bottom:10px;" id="accInsightSub">รายการขายดีที่แนะนำให้สั่งเพิ่มเพื่อขยายยอดขาย</div>
+                            <table class="summary-table" id="tableAccOpportunity">
+                                <thead>
+                                    <tr id="accOpportunityHead">
+                                        <th>Item / Model</th>
+                                        <th>Benchmark</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody><tr><td colspan="3" style="text-align:center;">กำลังรอโหลดข้อมูล...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Full Accessory Sale Detail Table -->
+                    <div class="raw-data-section" style="margin-top: 0;">
+                        <div class="raw-data-header" style="margin-bottom: 15px;">
+                            <h3><i class="fas fa-database"></i> Accessory Sale Detail Records (<span id="accDetailRowCount">0</span>)</h3>
+                            <button id="btnExportAccDetailExcel" class="export-btn" onclick="exportAccDetailToExcel()" disabled><i class="fas fa-file-excel"></i> Export Excel</button>
+                        </div>
+                        <table id="rawAccDetailTable" class="display" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>Partner Store</th>
+                                    <th>Model / Category</th>
+                                    <th>Part Number</th>
+                                    <th>Part Name</th>
+                                    <th>Year</th>
+                                    <th>Month</th>
+                                    <th>Qty</th>
+                                    <th>Amount (THB)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rawAccDetailBody"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
@@ -1011,9 +1123,10 @@
         let rawSummaryData = [], rawCsiTableData = [], rawPartData = [], rawAccData = [];
         let rawBpCsiData = [], rawBpRawData = [], rawRepairData = [], rawRetentionData = [];
         let rawRevenueData = [], rawSsosData = [], rawPendingJobData = [], rawPendingJobDetailData = [], pendingJobDetailLoaded = false, pendingJobDetailLoading = false;
-        let currentFilteredRawData = [], currentFilteredBpRawData = [], currentFilteredRetData = [], currentSsosExportRows = [], currentPartExportRows = [], currentAccExportRows = [], currentPendingJobExportRows = [], currentFilteredPjDetailData = [];
+        let rawAccDetailData = [], accDetailLoaded = false, accDetailLoading = false, currentTotalRoFiltered = 0;
+        let currentFilteredRawData = [], currentFilteredBpRawData = [], currentFilteredRetData = [], currentSsosExportRows = [], currentPartExportRows = [], currentAccExportRows = [], currentPendingJobExportRows = [], currentFilteredPjDetailData = [], currentAccModelExportRows = [], currentAccTopItemsExportRows = [], currentFilteredAccDetailData = [];
 
-        let csiChartInstance = null, partChartInstance = null, accChartInstance = null;
+        let csiChartInstance = null, partChartInstance = null, accChartInstance = null, accModelChartInstance = null;
         let bpCsiChartInstance = null, roChartInstance = null, pendingJobChartInstance = null, retentionChartInstance = null, retentionBarChartInstance = null;
         let revMonthlyChartInstance = null, revPieChartInstance = null, revPerRoChartInstance = null;
 
@@ -1298,7 +1411,7 @@
                 fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: "logout", token: authToken }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } }).catch(() => {});
             }
             ["gwm_token", "gwm_user", "gwm_is_admin", "gwm_logged_in"].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
-            authToken = ""; loggedInUser = ""; isAdmin = false; rawPendingJobDetailData = []; pendingJobDetailLoaded = false; pendingJobDetailLoading = false;
+            authToken = ""; loggedInUser = ""; isAdmin = false; rawPendingJobDetailData = []; pendingJobDetailLoaded = false; pendingJobDetailLoading = false; rawAccDetailData = []; accDetailLoaded = false; accDetailLoading = false;
             document.getElementById('username').value = ""; document.getElementById('password').value = "";
             document.getElementById('dashboardSection').classList.add('hidden');
             document.getElementById('loginSection').classList.remove('hidden');
@@ -1338,6 +1451,9 @@
             if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
             window.scrollTo({ top: 0, behavior: 'smooth' });
             $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
+            if (tabId === 'accessory' && !accDetailLoaded && !accDetailLoading && authToken) {
+                loadAccDetail(false);
+            }
         }
 
         function resetFilters() {
@@ -1781,6 +1897,15 @@
 
             if (pendingJobDetailLoaded) {
                 renderPendingJobDetailTable(applyGlobalFilters);
+            }
+            const accPerRoEl = document.getElementById('kpiAccPerRO');
+            if (accPerRoEl) {
+                accPerRoEl.textContent = (currentTotalRoFiltered > 0 && accSum > 0)
+                    ? (accSum / currentTotalRoFiltered).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+                    : '-';
+            }
+            if (accDetailLoaded) {
+                renderAccDetailAnalytics(applyGlobalFilters);
             }
 
             // 6. Retention Rate
@@ -2521,6 +2646,7 @@
                 if (key && mIdx >= 0 && mIdx <= 11) { tData[key][mIdx] += c; monthly[mIdx] += c; }
             });
             let sum = p + g + w + gw + b;
+            currentTotalRoFiltered = sum;
             document.getElementById('kpiSumRO').textContent = sum.toLocaleString(); document.getElementById('kpiRoTotal').textContent = sum.toLocaleString();
             document.getElementById('kpiRoPM').textContent = p.toLocaleString(); document.getElementById('kpiRoGR').textContent = g.toLocaleString();
             document.getElementById('kpiRoWA').textContent = w.toLocaleString(); document.getElementById('kpiRoGW').textContent = gw.toLocaleString();
@@ -2764,6 +2890,356 @@
             const s = document.getElementById('storeFilter').value.replace(/[^a-z0-9]/gi, '_') || "All";
             const y = document.getElementById('yearFilter').value || "AllYears";
             XLSX.writeFile(wb, `Pending_Job_Detail_${s}_${y}_${dateStr}.xlsx`);
+        }
+
+
+        // ================= Accessory Sale Detail (Lazy Load & Analytics) =================
+        function resolveAccModel(row) {
+            const explicitModel = row['Part_information[Model]'] || getVal(row, 'Model');
+            if (explicitModel && String(explicitModel).trim() !== '' && String(explicitModel).trim().toLowerCase() !== 'nan') {
+                return String(explicitModel).trim();
+            }
+            const pno = String(row['CKD_detail[Part_number]'] || getVal(row, 'Part_number') || '').toUpperCase().trim();
+            const pname = String(row['Part_information[Part_name]'] || getVal(row, 'Part_name') || '').toUpperCase().trim();
+            const combined = pno + ' ' + pname;
+
+            if (pno.startsWith('GJFJ00207') || pname.includes('EV CHARGER') || pname.includes('7KW')) return 'EV Charger (7KW)';
+            if (/^AC\d{2}P01/.test(pno) || pno.includes('TK3') || combined.includes('TANK 300') || combined.includes('TANK300')) return 'TANK 300';
+            if (/^AC\d{2}P03/.test(pno) || pno.includes('TK5') || combined.includes('TANK 500') || combined.includes('TANK500')) return 'TANK 500';
+            if (/^AC\d{2}P05/.test(pno) || combined.includes('POER') || combined.includes('SAHAR') || pname.includes('BEDLINER')) return 'POER Sahar';
+            if (/^AC\d{2}ES15/.test(pno) || combined.includes('ORA 5') || combined.includes('ORA5')) return 'ORA 5';
+            if (/^AC\d{2}ES11/.test(pno) || combined.includes('GOOD CAT') || combined.includes('GOODCAT')) return 'ORA Good Cat';
+            if (/^AC\d{2}EC24/.test(pno) || combined.includes('ORA 07') || combined.includes('ORA07')) return 'ORA 07';
+            if (/^AC\d{2}B01/.test(pno) || combined.includes('HAVAL H6') || /H6/.test(pname)) return 'HAVAL H6';
+            if (/^AC\d{2}A01/.test(pno) || combined.includes('JOLION')) return 'HAVAL JOLION';
+            if (/^AC\d{2}M81/.test(pno) || combined.includes('WEY') || /G9/.test(pname)) return 'WEY';
+            if (/^AC\d{2}CM/.test(pno) || pname.includes('DVR')) return 'Common / Universal (DVR)';
+            if (/^AC\d{2}MD/.test(pno) || pname.includes('JACKET') || pname.includes('POLO') || pname.includes('BAG') || pname.includes('PILLOW')) return 'Merchandise & Lifestyle';
+            if (pno.startsWith('ZAZQ') || pno.startsWith('SVU2') || pno.startsWith('SAU2') || pno.startsWith('WP00') || pname.includes('UNIFORM') || pname.includes('SHIRT') || pname.includes('TROUSERS')) return 'Uniform & Workshop';
+            return 'Universal / Other';
+        }
+
+        async function loadAccDetail(forceReload = false) {
+            if (accDetailLoading) return;
+            if (accDetailLoaded && !forceReload) return;
+
+            accDetailLoading = true;
+            const errEl = document.getElementById('accDetailErrorMsg');
+            if (errEl) errEl.style.display = 'none';
+            const hintEl = document.getElementById('accDetailStatusHint');
+            if (hintEl) hintEl.textContent = 'กำลังโหลดข้อมูล Accessory Sale Detail...';
+            const loadingTextEl = document.getElementById('loadingText');
+            const prevLoadingText = loadingTextEl ? loadingTextEl.textContent : '';
+            if (loadingTextEl) loadingTextEl.textContent = 'กำลังดึงข้อมูล Accessory Sale Detail...';
+            showLoading();
+
+            try {
+                const rows = await fetchFromGAS('acc_detail', 'accDetailErrorMsg', 'ดึงข้อมูล Accessory Sale Detail ไม่สำเร็จ');
+                if (sessionExpiredHandled) return;
+                const yColKey = 'LocalDateTable_dc1807ca-6fa7-4548-8a33-d5021f642e33[Year]';
+                const mColKey = 'LocalDateTable_dc1807ca-6fa7-4548-8a33-d5021f642e33[Month]';
+                rawAccDetailData = (rows || []).filter(r => {
+                    const isTotal = r['[IsGrandTotalRowTotal]'] ?? r['IsGrandTotalRowTotal'];
+                    return isTotal !== true && String(isTotal).toLowerCase() !== 'true';
+                }).map(r => {
+                    const mRaw = r[mColKey] ?? getVal(r, 'Month') ?? '';
+                    const yRaw = r[yColKey] ?? getVal(r, 'Year') ?? '';
+                    const mNorm = formatMonthName(mRaw);
+                    const mNo = MONTH_ORDER_MAP[mNorm] || parseInt(getVal(r, 'MonthNo')) || 0;
+                    const yStr = yRaw !== '' && yRaw !== null && yRaw !== undefined ? String(parseInt(yRaw, 10) || yRaw).trim() : '';
+                    const mStr = mNo > 0 ? String(mNo).padStart(2, '0') : '01';
+                    const storeName = String(r['PS information[PS Store]'] || r['CKD_detail[Store_name]'] || getVal(r, 'PS Store') || getVal(r, 'Store_name') || '').trim();
+                    const partNo = String(r['CKD_detail[Part_number]'] || getVal(r, 'Part_number') || '').trim();
+                    const partName = String(r['Part_information[Part_name]'] || getVal(r, 'Part_name') || partNo || '').trim();
+                    const qty = parseFloat(r['[SumPart_quantity]'] ?? getVal(r, 'SumPart_quantity')) || 0;
+                    const amt = parseFloat(r['[SumAmount]'] ?? getVal(r, 'SumAmount')) || 0;
+                    const model = resolveAccModel(r);
+                    return {
+                        ...r,
+                        _accStore: storeName,
+                        _accPartNo: partNo,
+                        _accPartName: partName,
+                        _accQty: qty,
+                        _accAmt: amt,
+                        _accModel: model,
+                        _accMonth: mNorm,
+                        _accYear: yStr,
+                        _accDate: (yStr && mNo > 0) ? `${yStr}-${mStr}-01` : ''
+                    };
+                });
+                accDetailLoaded = true;
+
+                // Populate Model Filter Dropdown
+                const modelSel = document.getElementById('accModelFilter');
+                if (modelSel) {
+                    const prevVal = modelSel.value;
+                    const models = Array.from(new Set(rawAccDetailData.map(r => r._accModel).filter(Boolean))).sort();
+                    modelSel.innerHTML = '<option value="">-- All Models --</option>';
+                    models.forEach(m => modelSel.innerHTML += `<option value="${m}">${m}</option>`);
+                    if (models.includes(prevVal)) modelSel.value = prevVal;
+                }
+
+                if (hintEl) hintEl.textContent = `โหลดข้อมูลสำเร็จ (${rawAccDetailData.length.toLocaleString()} รายการทั้งหมด)`;
+                updateDashboard();
+            } finally {
+                accDetailLoading = false;
+                if (loadingTextEl && prevLoadingText) loadingTextEl.textContent = prevLoadingText;
+                hideLoading();
+            }
+        }
+
+        function onAccModelFilterChange() {
+            if (accDetailLoaded) updateDashboard();
+        }
+
+        function renderAccDetailAnalytics(applyGlobalFiltersFn) {
+            const selStore = document.getElementById('storeFilter').value;
+            const selModel = (document.getElementById('accModelFilter') || {}).value || '';
+
+            const globalFiltered = applyGlobalFiltersFn(rawAccDetailData, '_accStore', '_accMonth', '_accDate', true, false);
+            const storeFiltered = applyGlobalFiltersFn(rawAccDetailData, '_accStore', '_accMonth', '_accDate', false, false);
+            const modelAndStoreFiltered = selModel ? storeFiltered.filter(r => r._accModel === selModel) : storeFiltered;
+
+            // 1. Update KPI Cards (Qty & Active SKUs)
+            const totalQty = modelAndStoreFiltered.reduce((s, r) => s + r._accQty, 0);
+            const uniqueSkus = new Set(modelAndStoreFiltered.map(r => r._accPartNo).filter(Boolean)).size;
+            const qtyEl = document.getElementById('kpiAccDetailQty');
+            const skuEl = document.getElementById('kpiAccDetailSkus');
+            if (qtyEl) qtyEl.textContent = Math.round(totalQty).toLocaleString();
+            if (skuEl) skuEl.textContent = uniqueSkus.toLocaleString();
+
+            // 2. Sales Breakdown by Model (always based on storeFiltered so user sees full model mix)
+            const modelAgg = {};
+            let totalStoreAmt = 0;
+            storeFiltered.forEach(r => {
+                const m = r._accModel || 'Universal / Other';
+                if (!modelAgg[m]) modelAgg[m] = { model: m, skus: new Set(), qty: 0, amt: 0 };
+                if (r._accPartNo) modelAgg[m].skus.add(r._accPartNo);
+                modelAgg[m].qty += r._accQty;
+                modelAgg[m].amt += r._accAmt;
+                totalStoreAmt += r._accAmt;
+            });
+            const modelRows = Object.values(modelAgg).sort((a, b) => b.amt - a.amt);
+
+            const tbModel = document.querySelector('#tableAccModelSummary tbody');
+            const btnExpModel = document.getElementById('btnExportAccModelExcel');
+            currentAccModelExportRows = [];
+            if (tbModel) {
+                tbModel.innerHTML = '';
+                if (modelRows.length === 0) {
+                    tbModel.innerHTML = '<tr><td colspan="5" style="text-align:center;">ไม่มีข้อมูลตามตัวกรองที่เลือก</td></tr>';
+                } else {
+                    modelRows.forEach(m => {
+                        const share = totalStoreAmt > 0 ? (m.amt / totalStoreAmt) * 100 : 0;
+                        const activeStyle = (selModel && selModel === m.model) ? ' style="background:#fde8ec; font-weight:bold;"' : '';
+                        tbModel.innerHTML += `<tr${activeStyle}><td>${m.model}</td><td>${m.skus.size.toLocaleString()}</td><td>${Math.round(m.qty).toLocaleString()}</td><td>${m.amt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td><td>${share.toFixed(1)}%</td></tr>`;
+                        currentAccModelExportRows.push({
+                            'Model / Category': m.model,
+                            'Active SKUs': m.skus.size,
+                            'Qty': Math.round(m.qty),
+                            'Amount (THB)': Number(m.amt.toFixed(2)),
+                            '% Share': Number(share.toFixed(1)) + '%'
+                        });
+                    });
+                }
+            }
+            if (btnExpModel) btnExpModel.disabled = (currentAccModelExportRows.length === 0);
+
+            // Render Horizontal Bar Chart for Models (Top 10)
+            if (accModelChartInstance) accModelChartInstance.destroy();
+            const topModels = modelRows.slice(0, 10);
+            accModelChartInstance = new Chart(document.getElementById('accModelChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: topModels.map(m => m.model),
+                    datasets: [{
+                        label: 'Amount (THB)',
+                        data: topModels.map(m => m.amt),
+                        backgroundColor: topModels.map(m => (selModel && selModel === m.model) ? '#D35400' : '#900C3F'),
+                        borderRadius: 4,
+                        datalabels: {
+                            align: 'end',
+                            anchor: 'end',
+                            color: '#1A1A1A',
+                            font: { weight: 'bold', size: 10 },
+                            formatter: v => v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : (v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : v.toFixed(0))
+                        }
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grace: '20%',
+                            ticks: { callback: v => v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : (v >= 1e3 ? (v / 1e3).toFixed(0) + 'K' : v) }
+                        }
+                    }
+                }
+            });
+
+            // 3. Top 15 Best-Selling Items (respects Model filter)
+            const itemAgg = {};
+            modelAndStoreFiltered.forEach(r => {
+                const key = r._accPartNo || r._accPartName;
+                if (!key) return;
+                if (!itemAgg[key]) itemAgg[key] = { partNo: r._accPartNo, partName: r._accPartName, model: r._accModel, qty: 0, amt: 0 };
+                itemAgg[key].qty += r._accQty;
+                itemAgg[key].amt += r._accAmt;
+            });
+            const topItems = Object.values(itemAgg).sort((a, b) => b.amt - a.amt).slice(0, 15);
+            const tbTop = document.querySelector('#tableAccTopItems tbody');
+            const btnExpTop = document.getElementById('btnExportAccTopItemsExcel');
+            currentAccTopItemsExportRows = [];
+            if (tbTop) {
+                tbTop.innerHTML = '';
+                if (topItems.length === 0) {
+                    tbTop.innerHTML = '<tr><td colspan="5" style="text-align:center;">ไม่มีข้อมูลรายการสินค้า</td></tr>';
+                } else {
+                    topItems.forEach((it, idx) => {
+                        tbTop.innerHTML += `<tr><td style="text-align:center;">${idx + 1}</td><td style="text-align:left;"><strong>${it.partName}</strong><br><span style="font-size:11px; color:var(--text-gray);">${it.partNo}</span></td><td style="text-align:left;">${it.model}</td><td>${Math.round(it.qty).toLocaleString()}</td><td><strong>${it.amt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></td></tr>`;
+                        currentAccTopItemsExportRows.push({
+                            'Rank': idx + 1,
+                            'Part Number': it.partNo,
+                            'Part Name': it.partName,
+                            'Model / Category': it.model,
+                            'Qty': Math.round(it.qty),
+                            'Amount (THB)': Number(it.amt.toFixed(2))
+                        });
+                    });
+                }
+            }
+            if (btnExpTop) btnExpTop.disabled = (currentAccTopItemsExportRows.length === 0);
+
+            // 4. Growth Opportunity / Missed Items Panel
+            const insTitle = document.getElementById('accInsightTitle');
+            const insBadge = document.getElementById('accInsightBadge');
+            const insSub = document.getElementById('accInsightSub');
+            const oppHead = document.getElementById('accOpportunityHead');
+            const tbOpp = document.querySelector('#tableAccOpportunity tbody');
+
+            const distinctNetworkStores = new Set(globalFiltered.map(r => r._accStore).filter(Boolean)).size;
+            if (selStore && distinctNetworkStores > 1) {
+                // Admin viewing a specific Partner -> Show Top Network Best-Sellers NOT ordered by this store
+                if (insTitle) insTitle.innerHTML = '<i class="fas fa-bullseye" style="color:var(--gwm-red);"></i> Missed Opportunity (Not Ordered Yet)';
+                if (insBadge) { insBadge.textContent = 'Network Benchmark'; insBadge.className = 'kpi-pill fail'; }
+                if (insSub) insSub.textContent = `สินค้าขายดีใน Network ที่สาขา ${selStore} ยังไม่เคยสั่งซื้อในช่วงเวลาที่เลือก`;
+                if (oppHead) oppHead.innerHTML = '<th>Part Name / Number</th><th>Model</th><th>Network Stores</th><th>Network Sales (THB)</th>';
+
+                const storePartSet = new Set(storeFiltered.map(r => r._accPartNo).filter(Boolean));
+                const netAgg = {};
+                const netSource = selModel ? globalFiltered.filter(r => r._accModel === selModel) : globalFiltered;
+                netSource.forEach(r => {
+                    if (!r._accPartNo || storePartSet.has(r._accPartNo)) return;
+                    if (!netAgg[r._accPartNo]) netAgg[r._accPartNo] = { partNo: r._accPartNo, partName: r._accPartName, model: r._accModel, stores: new Set(), amt: 0 };
+                    if (r._accStore) netAgg[r._accPartNo].stores.add(r._accStore);
+                    netAgg[r._accPartNo].amt += r._accAmt;
+                });
+                const missedItems = Object.values(netAgg).sort((a, b) => b.amt - a.amt).slice(0, 12);
+                if (tbOpp) {
+                    tbOpp.innerHTML = '';
+                    if (missedItems.length === 0) {
+                        tbOpp.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--exec-green); font-weight:bold;">สาขานี้สั่งซื้อสินค้าขายดีหลักครบแล้ว!</td></tr>';
+                    } else {
+                        missedItems.forEach(m => {
+                            tbOpp.innerHTML += `<tr><td style="text-align:left;"><strong>${m.partName}</strong><br><span style="font-size:11px; color:var(--text-gray);">${m.partNo}</span></td><td style="text-align:left;">${m.model}</td><td><span class="kpi-pill fail">${m.stores.size} สาขา</span></td><td>${m.amt.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td></tr>`;
+                        });
+                    }
+                }
+            } else {
+                // Single-store Partner login OR Admin viewing All Partners -> Show Core Model Lineup Coverage
+                if (insTitle) insTitle.innerHTML = '<i class="fas fa-bullseye" style="color:var(--gwm-red);"></i> Model Lineup Focus &amp; Gap';
+                if (insBadge) { insBadge.textContent = 'Model Coverage'; insBadge.className = 'kpi-pill neutral'; }
+                if (insSub) insSub.textContent = 'ตรวจสอบรุ่นรถที่ยังมียอดซื้ออุปกรณ์ตกแต่งน้อย หรือยังไม่มียอดสั่งซื้อ เพื่อเน้นทำโปรโมชันเพิ่ม';
+                if (oppHead) oppHead.innerHTML = '<th>Core Vehicle Model</th><th>Active SKUs</th><th>Amount (THB)</th><th>Action Hint</th>';
+
+                const coreModels = ['TANK 300', 'TANK 500', 'ORA 5', 'ORA Good Cat', 'ORA 07', 'HAVAL H6', 'HAVAL JOLION', 'POER Sahar', 'WEY'];
+                if (tbOpp) {
+                    tbOpp.innerHTML = '';
+                    coreModels.forEach(cm => {
+                        const rec = modelAgg[cm];
+                        const skus = rec ? rec.skus.size : 0;
+                        const amt = rec ? rec.amt : 0;
+                        const share = totalStoreAmt > 0 ? (amt / totalStoreAmt) * 100 : 0;
+                        let badgeHtml = '<span class="kpi-pill pass">Strong</span>';
+                        if (amt === 0) badgeHtml = '<span class="kpi-pill fail">No Orders</span>';
+                        else if (share < 3) badgeHtml = '<span class="kpi-pill neutral" style="background:#fbeee6; color:var(--exec-orange);">Low Share — Push</span>';
+                        tbOpp.innerHTML += `<tr><td style="text-align:left;"><strong>${cm}</strong></td><td>${skus}</td><td>${amt.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td><td>${badgeHtml}</td></tr>`;
+                    });
+                }
+            }
+
+            // 5. Full Accessory Sale Detail DataTable
+            currentFilteredAccDetailData = modelAndStoreFiltered;
+            const cntEl = document.getElementById('accDetailRowCount');
+            if (cntEl) cntEl.textContent = modelAndStoreFiltered.length.toLocaleString();
+            const btnExpDet = document.getElementById('btnExportAccDetailExcel');
+
+            if ($.fn.DataTable.isDataTable('#rawAccDetailTable')) {
+                $('#rawAccDetailTable').DataTable().clear().destroy();
+            }
+            const tbody = document.getElementById('rawAccDetailBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            if (modelAndStoreFiltered.length === 0) {
+                if (btnExpDet) btnExpDet.disabled = true;
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">ไม่มีข้อมูล Accessory Sale Detail ตามตัวกรองที่เลือก</td></tr>';
+                return;
+            }
+            if (btnExpDet) btnExpDet.disabled = false;
+
+            let rowsHtml = '';
+            modelAndStoreFiltered.forEach(r => {
+                rowsHtml += `<tr><td>${r._accStore}</td><td>${r._accModel}</td><td>${r._accPartNo}</td><td>${r._accPartName}</td><td>${r._accYear}</td><td>${r._accMonth}</td><td>${Math.round(r._accQty).toLocaleString()}</td><td>${r._accAmt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td></tr>`;
+            });
+            tbody.innerHTML = rowsHtml;
+            $('#rawAccDetailTable').DataTable({ pageLength: 10, scrollX: true, autoWidth: false, order: [[7, 'desc']], language: { search: "ค้นหาสินค้า/สาขา:" } });
+        }
+
+        function exportAccModelToExcel() {
+            if (!currentAccModelExportRows.length) return;
+            const ws = XLSX.utils.json_to_sheet(currentAccModelExportRows);
+            ws['!cols'] = [{ wch: 26 }, { wch: 12 }, { wch: 12 }, { wch: 18 }, { wch: 12 }];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Acc_By_Model");
+            const s = document.getElementById('storeFilter').value.replace(/[^a-z0-9]/gi, '_') || "All";
+            const y = document.getElementById('yearFilter').value || "AllYears";
+            XLSX.writeFile(wb, `Acc_By_Model_${s}_${y}_${dateStr}.xlsx`);
+        }
+
+        function exportAccTopItemsToExcel() {
+            if (!currentAccTopItemsExportRows.length) return;
+            const ws = XLSX.utils.json_to_sheet(currentAccTopItemsExportRows);
+            ws['!cols'] = [{ wch: 8 }, { wch: 18 }, { wch: 36 }, { wch: 22 }, { wch: 10 }, { wch: 18 }];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Acc_Top_Items");
+            const s = document.getElementById('storeFilter').value.replace(/[^a-z0-9]/gi, '_') || "All";
+            const y = document.getElementById('yearFilter').value || "AllYears";
+            XLSX.writeFile(wb, `Acc_Top_Items_${s}_${y}_${dateStr}.xlsx`);
+        }
+
+        function exportAccDetailToExcel() {
+            if (!currentFilteredAccDetailData.length) return;
+            const formatted = currentFilteredAccDetailData.map(r => ({
+                'Partner Store': r._accStore,
+                'Model / Category': r._accModel,
+                'Part Number': r._accPartNo,
+                'Part Name': r._accPartName,
+                'Year': r._accYear,
+                'Month': r._accMonth,
+                'Qty': Math.round(r._accQty),
+                'Amount (THB)': Number(r._accAmt.toFixed(2))
+            }));
+            const ws = XLSX.utils.json_to_sheet(formatted);
+            ws['!cols'] = [{ wch: 28 }, { wch: 22 }, { wch: 18 }, { wch: 34 }, { wch: 8 }, { wch: 12 }, { wch: 10 }, { wch: 16 }];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Acc_Sale_Detail");
+            const s = document.getElementById('storeFilter').value.replace(/[^a-z0-9]/gi, '_') || "All";
+            const y = document.getElementById('yearFilter').value || "AllYears";
+            XLSX.writeFile(wb, `Acc_Sale_Detail_${s}_${y}_${dateStr}.xlsx`);
         }
 
     </script>

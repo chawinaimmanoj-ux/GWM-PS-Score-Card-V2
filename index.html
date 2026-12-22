@@ -1599,14 +1599,39 @@
                 let lowerWord = extractColumnName(word);
                 let exact = keys.find(k => extractColumnName(k) === lowerWord);
                 if (exact) return exact;
+            }
+            for (let word of keywords) {
+                let lowerWord = extractColumnName(word);
                 let partial = keys.find(k => {
                     let cleanK = extractColumnName(k);
-                    if (lowerWord.match(/^q\d$/)) return cleanK === lowerWord || cleanK === `${lowerWord} score`;
+                    if (lowerWord.match(/^q\d+$/)) return cleanK === lowerWord || cleanK === `${lowerWord} score`;
+                    if ((lowerWord === 'store' || lowerWord === 'store name') && cleanK.includes('count')) return false;
                     return cleanK.includes(lowerWord);
                 });
                 if (partial) return partial;
             }
             return null;
+        }
+
+        function findColumnKeyInData(data, keywords) {
+            if (!data || data.length === 0) return null;
+            const limit = Math.min(data.length, 20);
+            for (let i = 0; i < limit; i++) {
+                const k = findColumnKey(data[i], keywords);
+                if (k) return k;
+            }
+            return null;
+        }
+
+        function getWeightColKey(data) {
+            return findColumnKeyInData(data, ['[CountStore_Name]', 'CountStore_Name', 'CountStore Name', 'Count_Store_Name']);
+        }
+
+        function getRowWeight(row, weightKey) {
+            if (!weightKey) return 1;
+            const rawW = (row && row[weightKey] !== undefined && row[weightKey] !== null) ? row[weightKey] : getVal(row, weightKey);
+            const w = parseFloat(rawW);
+            return (!isNaN(w) && w > 0) ? w : 0;
         }
 
         function showErr(id, msg) {
@@ -1671,11 +1696,17 @@
         function fetchDashboardData() {
             showLoading();
             Promise.all([
-                fetchFromGAS('summary').then(d => rawSummaryData = d),
+                fetchFromGAS('summary').then(d => rawSummaryData = (d || []).filter(r => {
+                    const isTot = r['[IsGrandTotalRowTotal]'] ?? r['IsGrandTotalRowTotal'];
+                    return isTot !== true && String(isTot).toLowerCase() !== 'true';
+                })),
                 fetchFromGAS('raw').then(d => rawCsiTableData = d),
                 fetchFromGAS('part', 'partErrorMsg', 'ดึงข้อมูล Part ไม่สำเร็จ').then(d => rawPartData = d),
                 fetchFromGAS('acc', 'accErrorMsg', 'ดึงข้อมูล Acc ไม่สำเร็จ').then(d => rawAccData = d),
-                fetchFromGAS('bp_csi', 'bpCsiErrorMsg', 'ดึงข้อมูล BP CSI ไม่สำเร็จ').then(d => rawBpCsiData = d),
+                fetchFromGAS('bp_csi', 'bpCsiErrorMsg', 'ดึงข้อมูล BP CSI ไม่สำเร็จ').then(d => rawBpCsiData = (d || []).filter(r => {
+                    const isTot = r['[IsGrandTotalRowTotal]'] ?? r['IsGrandTotalRowTotal'];
+                    return isTot !== true && String(isTot).toLowerCase() !== 'true';
+                })),
                 fetchFromGAS('bp_raw').then(d => rawBpRawData = d),
                 fetchFromGAS('repair', 'roErrorMsg', 'ดึงข้อมูล Repair Order ไม่สำเร็จ').then(d => rawRepairData = d),
                 fetchFromGAS('retention', 'retentionErrorMsg', 'ดึงข้อมูล Retention ไม่สำเร็จ').then(d => rawRetentionData = d),
@@ -1694,11 +1725,10 @@
         function initDashboard() {
             let monthSet = new Set(), storeSet = new Set(), yearSet = new Set();
             if (rawSummaryData.length > 0) {
-                let row = rawSummaryData[0];
-                COL_STORE = findColumnKey(row, ['Store Name', 'PS_Store', 'Store', 'สาขา']) || COL_STORE;
-                COL_MONTH = findColumnKey(row, ['Date']) || COL_MONTH;
-                COL_CSI = findColumnKey(row, ['TTL_CSI_Score', 'TTL CSI Score', 'CSI']) || COL_CSI;
-                COL_NPS = findColumnKey(row, ['Q9_score', 'Q9 score', 'NPS']) || COL_NPS;
+                COL_STORE = findColumnKeyInData(rawSummaryData, ['Store Name', 'PS_Store', 'Store_Name', 'Store', 'สาขา']) || COL_STORE;
+                COL_MONTH = findColumnKeyInData(rawSummaryData, ['Date[Date]', 'Date', 'Month']) || COL_MONTH;
+                COL_CSI = findColumnKeyInData(rawSummaryData, ['[TTL_CSI_Score]', 'TTL_CSI_Score', 'TTL CSI Score', 'CSI']) || COL_CSI;
+                COL_NPS = findColumnKeyInData(rawSummaryData, ['[Q9_score]', 'Q9_score', 'Q9 score', 'NPS']) || COL_NPS;
             }
             rawSummaryData.forEach(r => {
                 if (r[COL_STORE]) storeSet.add(r[COL_STORE]);
@@ -1812,11 +1842,13 @@
                 return d;
             };
 
-            // 1. Summary & CSI
+            // 1. Summary & CSI (Weighted Average by [CountStore_Name])
             let globalSumData = applyGlobalFilters(rawSummaryData, COL_STORE, COL_MONTH, null, true, false);
             let localSumData = applyGlobalFilters(rawSummaryData, COL_STORE, COL_MONTH, null, false, false);
+            let csiWeightCol = getWeightColKey(localSumData.length ? localSumData : rawSummaryData);
             let heroChecks = [];
-            let avgCSI = calculateAvg(localSumData, COL_CSI), avgNPS = calculateAvg(localSumData, COL_NPS);
+            let avgCSI = calculateWeightedAvg(localSumData, COL_CSI, csiWeightCol);
+            let avgNPS = calculateWeightedAvg(localSumData, COL_NPS, csiWeightCol);
             heroChecks.push(updateSummaryKpiCard(isNaN(avgCSI) ? NaN : avgCSI * 100, globalTargets.csi, 'kpiSumCSI', 'badgeSumCSI', 'targetLblCSI', 'progSumCSI'));
             heroChecks.push(updateSummaryKpiCard(isNaN(avgNPS) ? NaN : avgNPS * 100, globalTargets.nps, 'kpiSumNPS', 'badgeSumNPS', 'targetLblNPS', 'progSumNPS'));
             document.getElementById('kpiCSI').textContent = document.getElementById('kpiSumCSI').textContent;
@@ -1865,14 +1897,16 @@
             document.getElementById('kpiAccPurchase').textContent = (accSum/1000000).toFixed(2) + 'M';
             drawAccChart(accData);
 
-            // 4. BP CSI
-            let bpStoreKey = findColumnKey(rawBpCsiData[0]||{}, ['store', 'PS_Store', 'Store Name']);
-            let bpMonthKey = findColumnKey(rawBpCsiData[0]||{}, ['month', 'Date[Date]', 'Date']);
+            // 4. BP CSI (Weighted Average by [CountStore_Name])
+            let bpStoreKey = findColumnKeyInData(rawBpCsiData, ['Store Name', 'PS_Store', 'Store_Name', 'Store']);
+            let bpMonthKey = findColumnKeyInData(rawBpCsiData, ['Date[Date]', 'Date', 'Month']);
             let globalBpData = applyGlobalFilters(rawBpCsiData, bpStoreKey, bpMonthKey, bpMonthKey, true, false);
             let localBpData = applyGlobalFilters(rawBpCsiData, bpStoreKey, bpMonthKey, bpMonthKey, false, false);
-            let bpScoreCol = findColumnKey(localBpData[0]||{}, ['TTL_BP_CSI_Score', 'BP_CSI_Score', 'CSI_Score', 'CSI']);
-            let bpNpsCol = findColumnKey(localBpData[0]||{}, ['Q10_BP_score', 'Q10_score', 'Q10', 'NPS', '[Q10]']);
-            let avgBpCsi = calculateAvg(localBpData, bpScoreCol), avgBpNps = calculateAvg(localBpData, bpNpsCol);
+            let bpScoreCol = findColumnKeyInData(localBpData.length ? localBpData : rawBpCsiData, ['[TTL_BP_CSI_Score]', 'TTL_BP_CSI_Score', 'BP_CSI_Score', 'CSI_Score', 'CSI']);
+            let bpNpsCol = findColumnKeyInData(localBpData.length ? localBpData : rawBpCsiData, ['[Q10_BP_score]', 'Q10_BP_score', 'Q10_score', 'Q10', 'NPS', '[Q10]']);
+            let bpWeightCol = getWeightColKey(localBpData.length ? localBpData : rawBpCsiData);
+            let avgBpCsi = calculateWeightedAvg(localBpData, bpScoreCol, bpWeightCol);
+            let avgBpNps = calculateWeightedAvg(localBpData, bpNpsCol, bpWeightCol);
             heroChecks.push(updateSummaryKpiCard(isNaN(avgBpCsi) ? NaN : avgBpCsi * 100, globalTargets.bpCsi, 'kpiSumBpCSI', 'badgeSumBpCSI', 'targetLblBpCSI', 'progSumBpCSI'));
             heroChecks.push(updateSummaryKpiCard(isNaN(avgBpNps) ? NaN : avgBpNps * 100, globalTargets.bpNps, 'kpiSumBpNPS', 'badgeSumBpNPS', 'targetLblBpNPS', 'progSumBpNPS'));
             document.getElementById('kpiBpCSI').textContent = document.getElementById('kpiSumBpCSI').textContent;
@@ -2334,18 +2368,35 @@
             return valid.length ? valid.reduce((a,b)=>a+b,0)/valid.length : NaN;
         }
 
+        function calculateWeightedAvg(data, scoreKey, weightKey) {
+            if (!data || data.length === 0 || !scoreKey) return NaN;
+            const wKey = weightKey !== undefined ? weightKey : getWeightColKey(data);
+            let weightedSum = 0, weightTotal = 0;
+            data.forEach(r => {
+                const v = parseFloat(getVal(r, scoreKey));
+                const w = getRowWeight(r, wKey);
+                if (!isNaN(v) && w > 0) {
+                    weightedSum += v * w;
+                    weightTotal += w;
+                }
+            });
+            return weightTotal > 0 ? (weightedSum / weightTotal) : NaN;
+        }
+
         function drawChart(data, canvasId, chartInst, setInst, colorBar, colorLine, isBp = false) {
             if (chartInst) chartInst.destroy();
-            let mKey = isBp ? findColumnKey(data[0]||{},['Date[Date]','month','Date']) : COL_MONTH;
-            let csiKey = isBp ? findColumnKey(data[0]||{},['TTL_BP_CSI_Score','CSI']) : COL_CSI;
-            let npsKey = isBp ? findColumnKey(data[0]||{},['Q10_BP_score','Q10_score','Q10','NPS']) : COL_NPS;
+            let mKey = isBp ? findColumnKeyInData(data, ['Date[Date]','Date','Month']) : COL_MONTH;
+            let csiKey = isBp ? findColumnKeyInData(data, ['[TTL_BP_CSI_Score]','TTL_BP_CSI_Score','CSI']) : COL_CSI;
+            let npsKey = isBp ? findColumnKeyInData(data, ['[Q10_BP_score]','Q10_BP_score','Q10_score','Q10','NPS']) : COL_NPS;
+            let wKey = getWeightColKey(data);
             let agg = {};
             data.forEach(r => {
                 let m = formatMonthName(r[mKey]); if (!m) return;
-                if (!agg[m]) agg[m] = { csiSum:0, npsSum:0, count:0, order: MONTH_ORDER_MAP[m]||99 };
+                if (!agg[m]) agg[m] = { csiSum:0, csiW:0, npsSum:0, npsW:0, order: MONTH_ORDER_MAP[m]||99 };
                 let c = parseFloat(getVal(r, csiKey)), n = parseFloat(getVal(r, npsKey));
-                if (!isNaN(c)) agg[m].csiSum += c; if (!isNaN(n)) agg[m].npsSum += n;
-                agg[m].count++;
+                let w = getRowWeight(r, wKey);
+                if (!isNaN(c) && w > 0) { agg[m].csiSum += c * w; agg[m].csiW += w; }
+                if (!isNaN(n) && w > 0) { agg[m].npsSum += n * w; agg[m].npsW += w; }
             });
             let sorted = Object.keys(agg).sort((a,b) => agg[a].order - agg[b].order);
             setInst(new Chart(document.getElementById(canvasId).getContext('2d'), {
@@ -2354,8 +2405,8 @@
                     labels: sorted,
                     datasets: [
                         { type: 'line', label: `Target (${(isBp ? globalTargets.bpCsi : globalTargets.csi).toFixed(1)}%)`, data: sorted.map(() => (isBp ? globalTargets.bpCsi : globalTargets.csi)), borderColor: '#27AE60', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false, order: 0, datalabels: { display: false } },
-                        { type: 'line', label: 'NPS Score', data: sorted.map(m=>(agg[m].npsSum/agg[m].count)*100), borderColor: colorLine, backgroundColor: colorLine, borderWidth: 3, order: 1, datalabels: { align: 'top', color: colorLine, font: { weight: 'bold' }, formatter: v => v ? v.toFixed(1) + '%' : '' } },
-                        { type: 'bar', label: 'CSI Score', data: sorted.map(m=>(agg[m].csiSum/agg[m].count)*100), backgroundColor: colorBar, borderRadius: 4, order: 2, datalabels: { align: 'center', anchor: 'center', color: 'white', font: { weight: 'bold' }, formatter: v => v ? v.toFixed(1) + '%' : '' } }
+                        { type: 'line', label: 'NPS Score', data: sorted.map(m => agg[m].npsW > 0 ? (agg[m].npsSum / agg[m].npsW) * 100 : null), borderColor: colorLine, backgroundColor: colorLine, borderWidth: 3, order: 1, datalabels: { align: 'top', color: colorLine, font: { weight: 'bold' }, formatter: v => (v !== null && !isNaN(v)) ? v.toFixed(1) + '%' : '' } },
+                        { type: 'bar', label: 'CSI Score', data: sorted.map(m => agg[m].csiW > 0 ? (agg[m].csiSum / agg[m].csiW) * 100 : null), backgroundColor: colorBar, borderRadius: 4, order: 2, datalabels: { align: 'center', anchor: 'center', color: 'white', font: { weight: 'bold' }, formatter: v => (v !== null && !isNaN(v)) ? v.toFixed(1) + '%' : '' } }
                     ]
                 },
                 options: { responsive: true, maintainAspectRatio: false, onClick: function(e, el) { handleChartClick(e, el, this); }, scales: { y: { min: 0, max: 120, ticks: { callback: v => v + "%" } } } }
@@ -2603,23 +2654,49 @@
         }
 
         function renderRankingAndDetails(globalData, localData, topId, botId, detId, sCol, mCol, cCol, nCol, qCols) {
+            const gWeightCol = getWeightColKey(globalData);
             let sAgg = {};
-            globalData.forEach(r => { let s = r[sCol]; if (s) { if (!sAgg[s]) sAgg[s] = {c:0,v:0}; let v = parseFloat(getVal(r, cCol)); if (!isNaN(v)) { sAgg[s].v += v; sAgg[s].c++; } } });
-            let ranks = Object.keys(sAgg).map(k => ({ s: k, v: sAgg[k].v / sAgg[k].c })).sort((a,b) => b.v - a.v);
+            globalData.forEach(r => {
+                let s = r[sCol];
+                if (s) {
+                    if (!sAgg[s]) sAgg[s] = { wSum: 0, wTot: 0 };
+                    let v = parseFloat(getVal(r, cCol));
+                    let w = getRowWeight(r, gWeightCol);
+                    if (!isNaN(v) && w > 0) { sAgg[s].wSum += v * w; sAgg[s].wTot += w; }
+                }
+            });
+            let ranks = Object.keys(sAgg)
+                .filter(k => sAgg[k].wTot > 0)
+                .map(k => ({ s: k, v: sAgg[k].wSum / sAgg[k].wTot }))
+                .sort((a,b) => b.v - a.v);
             const renderRank = (id, arr) => {
                 let tb = document.querySelector(`#${id} tbody`); tb.innerHTML = arr.length ? '' : '<tr><td colspan="2" style="text-align:center;">ไม่มีข้อมูล</td></tr>';
                 arr.forEach(x => tb.innerHTML += `<tr><td>${x.s}</td><td>${(x.v*100).toFixed(1)}%</td></tr>`);
             };
             renderRank(topId, ranks.slice(0, 5)); renderRank(botId, ranks.slice().reverse().slice(0, 5));
 
+            const lWeightCol = getWeightColKey(localData);
             let mAgg = {};
             localData.forEach(r => {
                 let m = formatMonthName(r[mCol]); if (!m) return;
-                if (!mAgg[m]) mAgg[m] = { order: MONTH_ORDER_MAP[m]||99, c:0, q:Array(qCols.length).fill(0), csi:0, nps:0 };
-                qCols.forEach((q,i) => { let v = parseFloat(getVal(r, q)); if (!isNaN(v)) mAgg[m].q[i] += v; });
+                if (!mAgg[m]) {
+                    mAgg[m] = {
+                        order: MONTH_ORDER_MAP[m]||99,
+                        qSum: Array(qCols.length).fill(0),
+                        qW: Array(qCols.length).fill(0),
+                        csiSum: 0, csiW: 0,
+                        npsSum: 0, npsW: 0
+                    };
+                }
+                let w = getRowWeight(r, lWeightCol);
+                if (w <= 0) return;
+                qCols.forEach((q,i) => {
+                    let v = parseFloat(getVal(r, q));
+                    if (!isNaN(v)) { mAgg[m].qSum[i] += v * w; mAgg[m].qW[i] += w; }
+                });
                 let csi = parseFloat(getVal(r, cCol)), nps = parseFloat(getVal(r, nCol));
-                if (!isNaN(csi)) mAgg[m].csi += csi; if (!isNaN(nps)) mAgg[m].nps += nps;
-                mAgg[m].c++;
+                if (!isNaN(csi)) { mAgg[m].csiSum += csi * w; mAgg[m].csiW += w; }
+                if (!isNaN(nps)) { mAgg[m].npsSum += nps * w; mAgg[m].npsW += w; }
             });
             let sortedM = Object.keys(mAgg).sort((a,b) => mAgg[a].order - mAgg[b].order);
             let detTb = document.querySelector(`#${detId} tbody`);
@@ -2629,8 +2706,13 @@
             const npsThreshold = isBpTable ? globalTargets.bpNps : globalTargets.nps;
             sortedM.forEach(m => {
                 let dObj = mAgg[m], tr = `<tr><td>${m}</td>`;
-                dObj.q.forEach(q => tr += `<td>${colorScore(q/dObj.c, csiThreshold)}</td>`);
-                detTb.innerHTML += tr + `<td><strong>${colorScore(dObj.csi/dObj.c, csiThreshold)}</strong></td><td><strong>${colorScore(dObj.nps/dObj.c, npsThreshold)}</strong></td></tr>`;
+                dObj.qSum.forEach((qs, i) => {
+                    let qAvg = dObj.qW[i] > 0 ? (qs / dObj.qW[i]) : NaN;
+                    tr += `<td>${colorScore(qAvg, csiThreshold)}</td>`;
+                });
+                let csiAvg = dObj.csiW > 0 ? (dObj.csiSum / dObj.csiW) : NaN;
+                let npsAvg = dObj.npsW > 0 ? (dObj.npsSum / dObj.npsW) : NaN;
+                detTb.innerHTML += tr + `<td><strong>${colorScore(csiAvg, csiThreshold)}</strong></td><td><strong>${colorScore(npsAvg, npsThreshold)}</strong></td></tr>`;
             });
         }
 
